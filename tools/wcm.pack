@@ -86,7 +86,7 @@ RULE_VERSION="0.20.0"
 # bump when the build inputs change but RULE_VERSION stays the same.
 # reset to 0 when RULE_VERSION grows.
 # source directories and tarball URLs always use RULE_VERSION, never this.
-RULE_REVISION=1
+RULE_REVISION=2
 
 # description of the package
 RULE_DESCRIPTION="WCM Commander Far-like file manager, version $RULE_VERSION"
@@ -138,7 +138,7 @@ RULE_SOURCES=(
 |repo=git\
 |module=$RULE_NAME-$RULE_VERSION\
 |branch=master\
-|rev=0c02674c04d803a28e0631f88a2f3c9754ad0a1e"
+|rev=05f29216e5aa72cf0a60443d584f3822a5eb1c27"
 )
 
 # these commands will be executed after downloading the sources.
