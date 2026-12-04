@@ -86,7 +86,7 @@ RULE_VERSION="4.4.1"
 # bump when the build inputs change but RULE_VERSION stays the same.
 # reset to 0 when RULE_VERSION grows.
 # source directories and tarball URLs always use RULE_VERSION, never this.
-RULE_REVISION=0
+RULE_REVISION=1
 
 # description of the package
 RULE_DESCRIPTION="GNU make utility to maintain groups of programs, version $RULE_VERSION"
@@ -245,6 +245,7 @@ RULE_MAKE_INSTALL_FLAGS=(
 RULE_EXEC_AFTER_MAKE_INSTALL=(
     "always|cb_safe_rm_f include/gnumake.h"
     "always|cb_strip_pe \"${@}\""
+    "always|cp -f bin/make.exe bin/mingw32-make.exe"
 )
 
 # create archives only for stage 2 builds.
@@ -264,6 +265,7 @@ cb_add_artifact_exe \
     "rev=$RULE_REVISION" \
     "archive=$RULE_NAME-$RULE_VERSION-$RULE_REVISION.7z" \
     "include=bin/make.exe" \
+    "include=bin/mingw32-make.exe" \
     "deps-shared=libs/text/gettext.pack#rt" \
     "deps-shared=runtime/libgcc-s.pack#rt"
 
