@@ -134,7 +134,7 @@ RULE_SRC_DIR="$RULE_CATEGORY/$RULE_NAME-$RULE_VERSION"
 # the 'sha256' option specifies the sha256 summ of the archive with source code.
 # required for all archives with source codes.
 RULE_SOURCES=(
-    "https://github.com/niXman/wcm.git\
+    "https://github.com/niXman/wcmcommander.git\
 |repo=git\
 |module=$RULE_NAME-$RULE_VERSION\
 |branch=master\
