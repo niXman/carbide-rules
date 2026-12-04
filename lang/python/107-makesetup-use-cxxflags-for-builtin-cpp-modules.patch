@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Carbide <carbide@local>
+Date: Sat, 18 Jul 2026 00:00:00 +0000
+Subject: [PATCH 108/N] makesetup: use CXXFLAGS for builtin C++ modules
+
+When MODULE_BUILDTYPE=static, C++ sources (e.g. PC/_wmimodule.cpp) are
+compiled as builtins.  makesetup still forced PY_BUILTIN_MODULE_CFLAGS
+(-std=c11), which breaks MinGW g++ on Py_ARRAY_LENGTH /
+__builtin_types_compatible_p.  Use PY_BUILTIN_MODULE_CXXFLAGS instead.
+---
+ Modules/makesetup | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/Modules/makesetup b/Modules/makesetup
+index c4e8f1a..d1e2f3a 100755
+--- a/Modules/makesetup
++++ b/Modules/makesetup
+@@ -256,7 +256,12 @@ sed -e 's/[ 	]*#.*//' -e '/^[ 	]*$/d' |
+ 				rule="$obj: $src \$(MODULE_${mods_upper}_DEPS) \$(MODULE_DEPS_SHARED) \$(PYTHON_HEADERS)"
+ 				rule="$rule; $cc -c $src -o $obj"
+ 				;;
+ 			*)
+-				cc="$cc $cpps \$(PY_BUILTIN_MODULE_CFLAGS)"
++				case $ccflags in
++				*CXXFLAGS*)
++					cc="$cc $cpps \$(PY_BUILTIN_MODULE_CXXFLAGS)";;
++				*)
++					cc="$cc $cpps \$(PY_BUILTIN_MODULE_CFLAGS)";;
++				esac
+ 				rule="$obj: $src \$(MODULE_${mods_upper}_DEPS) \$(MODULE_DEPS_STATIC) \$(PYTHON_HEADERS)"
+ 				rule="$rule; $cc -c $src -o $obj"
+ 				;;

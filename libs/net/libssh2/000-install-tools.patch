@@ -1,0 +1,23 @@
+install scp, sftp and ssh2.
+
+--- libssh2-1.11.1/Makefile.am
++++ libssh2-1.11.1/Makefile.am
+@@ -82,3 +82,6 @@
+ 
+ checksrc:
+ 	ci/checksrc.sh
++
++install-tools:
++	$(MAKE) $(AM_MAKEFLAGS) -C example install-tools
+--- libssh2-1.11.1/example/Makefile.am
++++ libssh2-1.11.1/example/Makefile.am
+@@ -12,3 +12,9 @@
+ 
+ # This might hold -Werror
+ AM_CFLAGS = @LIBSSH2_CFLAG_EXTRAS@
++
++install-tools: scp$(EXEEXT) sftp$(EXEEXT) ssh2$(EXEEXT)
++	$(MKDIR_P) $(DESTDIR)$(bindir)
++	$(LIBTOOL) --mode=install $(INSTALL_PROGRAM) scp$(EXEEXT) $(DESTDIR)$(bindir)/scp$(EXEEXT)
++	$(LIBTOOL) --mode=install $(INSTALL_PROGRAM) sftp$(EXEEXT) $(DESTDIR)$(bindir)/sftp$(EXEEXT)
++	$(LIBTOOL) --mode=install $(INSTALL_PROGRAM) ssh2$(EXEEXT) $(DESTDIR)$(bindir)/ssh2$(EXEEXT)

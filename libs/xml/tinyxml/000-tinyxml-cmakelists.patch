@@ -1,0 +1,46 @@
+--- a/tinyxml/CMakeLists.txt
++++ b/tinyxml/CMakeLists.txt
+@@ -0,0 +1,43 @@
++cmake_minimum_required(VERSION 3.10)
++
++project(tinyxml VERSION 2.6.2 LANGUAGES CXX)
++
++option(BUILD_SHARED_LIBS "build a shared library" OFF)
++
++add_library(tinyxml
++    tinyxml.cpp
++    tinyxmlerror.cpp
++    tinyxmlparser.cpp
++    tinystr.cpp)
++target_compile_definitions(tinyxml PUBLIC TIXML_USE_STL)
++
++if(BUILD_SHARED_LIBS AND MINGW)
++    target_link_options(tinyxml PRIVATE "-Wl,--export-all-symbols")
++    set_target_properties(tinyxml PROPERTIES
++        RUNTIME_OUTPUT_NAME "tinyxml-0"
++        ARCHIVE_OUTPUT_NAME "tinyxml")
++endif()
++
++include(GNUInstallDirs)
++
++install(TARGETS tinyxml
++    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
++    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
++install(FILES tinyxml.h tinystr.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/tinyxml.pc"
++"prefix=\${pcfiledir}/../..
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/lib
++includedir=\${prefix}/include
++
++Name: tinyxml
++Description: TinyXML XML parser
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -ltinyxml
++Cflags: -I\${includedir} -DTIXML_USE_STL
++")
++
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/tinyxml.pc"
++    DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

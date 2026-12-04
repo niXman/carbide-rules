@@ -1,0 +1,370 @@
+--- a/compiler-rt/lib/asan/asan_globals_win.cpp
++++ b/compiler-rt/lib/asan/asan_globals_win.cpp
+@@ -11,6 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #include "asan_interface_internal.h"
++#include "sanitizer_common/sanitizer_win_defs.h"
+ #if SANITIZER_WINDOWS
+ 
+ #if defined(__MINGW32__) && !defined(__clang__)
+@@ -19,12 +20,14 @@
+ 
+ namespace __asan {
+ 
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma section(".ASAN$GA", read, write)
+ #pragma section(".ASAN$GZ", read, write)
++#endif
+ extern "C" alignas(sizeof(__asan_global))
+-    __declspec(allocate(".ASAN$GA")) __asan_global __asan_globals_start = {};
++    IN_SECTION(".ASAN$GA") __asan_global __asan_globals_start = {};
+ extern "C" alignas(sizeof(__asan_global))
+-    __declspec(allocate(".ASAN$GZ")) __asan_global __asan_globals_end = {};
++    IN_SECTION(".ASAN$GZ") __asan_global __asan_globals_end = {};
+ #pragma comment(linker, "/merge:.ASAN=.data")
+ 
+ static void call_on_globals(void (*hook)(__asan_global *, uptr)) {
+@@ -55,11 +58,13 @@
+ }
+ 
+ // Register globals
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma section(".CRT$XCU", long, read)
+ #pragma section(".CRT$XTX", long, read)
+-extern "C" __declspec(allocate(".CRT$XCU"))
++#endif
++extern "C" IN_SECTION(".CRT$XCU")
+ void (*const __asan_dso_reg_hook)() = &register_dso_globals;
+-extern "C" __declspec(allocate(".CRT$XTX"))
++extern "C" IN_SECTION(".CRT$XTX")
+ void (*const __asan_dso_unreg_hook)() = &unregister_dso_globals;
+ 
+ } // namespace __asan
+--- a/compiler-rt/lib/asan/asan_win.cpp
++++ b/compiler-rt/lib/asan/asan_win.cpp
+@@ -228,7 +228,7 @@
+ // ---------------------- TSD ---------------- {{{
+ static bool tsd_key_inited = false;
+ 
+-static __declspec(thread) void *fake_tsd = 0;
++static THREADLOCAL void *fake_tsd = 0;
+ 
+ // https://docs.microsoft.com/en-us/windows/desktop/api/winternl/ns-winternl-_teb
+ // "[This structure may be altered in future versions of Windows. Applications
+@@ -384,8 +384,10 @@
+ // beginning of C++ initialization. We set our priority to XCAB to run
+ // immediately after the CRT runs. This way, our exception filter is called
+ // first and we can delegate to their filter if appropriate.
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma section(".CRT$XCAB", long, read)
+-__declspec(allocate(".CRT$XCAB")) int (*__intercept_seh)() =
++#endif
++IN_SECTION(".CRT$XCAB") int (*__intercept_seh)() =
+     __asan_set_seh_filter;
+ 
+ // Piggyback on the TLS initialization callback directory to initialize asan as
+@@ -397,8 +399,10 @@
+     __asan_init();
+ }
+ 
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma section(".CRT$XLAB", long, read)
+-__declspec(allocate(".CRT$XLAB")) void(NTAPI *__asan_tls_init)(
++#endif
++IN_SECTION(".CRT$XLAB") void(NTAPI *__asan_tls_init)(
+     void *, unsigned long, void *) = asan_thread_init;
+ #endif
+ 
+@@ -411,8 +415,10 @@
+   }
+ }
+ 
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma section(".CRT$XLY", long, read)
+-__declspec(allocate(".CRT$XLY")) void(NTAPI *__asan_tls_exit)(
++#endif
++IN_SECTION(".CRT$XLY") void(NTAPI *__asan_tls_exit)(
+     void *, unsigned long, void *) = asan_thread_exit;
+ 
+ WIN_FORCE_LINK(__asan_dso_reg_hook)
+--- a/compiler-rt/lib/asan/asan_win_common_runtime_thunk.cpp
++++ b/compiler-rt/lib/asan/asan_win_common_runtime_thunk.cpp
+@@ -83,11 +83,11 @@
+ // Our cloned variables must be initialized before C/C++ constructors.  If TLS
+ // is used, our .CRT$XLAB initializer will run first. If not, our .CRT$XIB
+ // initializer is needed as a backup.
+-extern "C" __declspec(allocate(".CRT$XIB")) int (*__asan_thunk_init)() =
++extern "C" IN_SECTION(".CRT$XIB") int (*__asan_thunk_init)() =
+     asan_thunk_init;
+ WIN_FORCE_LINK(__asan_thunk_init)
+ 
+-extern "C" __declspec(allocate(".CRT$XLAB")) void(WINAPI *__asan_tls_init)(
++extern "C" IN_SECTION(".CRT$XLAB") void(WINAPI *__asan_tls_init)(
+     void *, unsigned long, void *) = asan_thread_init;
+ WIN_FORCE_LINK(__asan_tls_init)
+ 
+@@ -101,7 +101,7 @@
+ 
+ // Unfortunately, putting a pointer to __asan_set_seh_filter into
+ // __asan_intercept_seh gets optimized out, so we have to use an extra function.
+-extern "C" __declspec(allocate(".CRT$XCAB")) int (*__asan_seh_interceptor)() =
++extern "C" IN_SECTION(".CRT$XCAB") int (*__asan_seh_interceptor)() =
+     SetSEHFilter;
+ WIN_FORCE_LINK(__asan_seh_interceptor)
+ }
+--- a/compiler-rt/lib/asan/asan_win_common_runtime_thunk.h
++++ b/compiler-rt/lib/asan/asan_win_common_runtime_thunk.h
+@@ -18,21 +18,23 @@
+     defined(SANITIZER_DYNAMIC_RUNTIME_THUNK)
+ #  include "sanitizer_common/sanitizer_win_defs.h"
+ 
+-#  pragma section(".CRT$XIB", long, \
+-                  read)  // C initializer (during C init before dyninit)
+-#  pragma section(".CRT$XID", long, \
+-                  read)  // First C initializer after CRT initializers
+-#  pragma section(".CRT$XCAB", long, \
+-                  read)  // First C++ initializer after startup initializers
++#  if !defined(__GNUC__) || defined(__clang__)
++#    pragma section(".CRT$XIB", long, \
++                    read)  // C initializer (during C init before dyninit)
++#    pragma section(".CRT$XID", long, \
++                    read)  // First C initializer after CRT initializers
++#    pragma section(".CRT$XCAB", long, \
++                    read)  // First C++ initializer after startup initializers
+ 
+-#  pragma section(".CRT$XTW", long, read)  // First ASAN globals terminator
+-#  pragma section(".CRT$XTY", long, read)  // Last ASAN globals terminator
++#    pragma section(".CRT$XTW", long, read)  // First ASAN globals terminator
++#    pragma section(".CRT$XTY", long, read)  // Last ASAN globals terminator
+ 
+-#  pragma section(".CRT$XLAB", long, read)  // First TLS initializer
++#    pragma section(".CRT$XLAB", long, read)  // First TLS initializer
++#  endif
+ 
+ #  ifdef SANITIZER_STATIC_RUNTIME_THUNK
+ extern "C" void __asan_initialize_static_thunk();
+ #  endif
+ 
+ #endif  // defined(SANITIZER_STATIC_RUNTIME_THUNK) ||
+-        // defined(SANITIZER_DYNAMIC_RUNTIME_THUNK)
+\ No newline at end of file
++        // defined(SANITIZER_DYNAMIC_RUNTIME_THUNK)
+--- a/compiler-rt/lib/asan/asan_win_dynamic_runtime_thunk.cpp
++++ b/compiler-rt/lib/asan/asan_win_dynamic_runtime_thunk.cpp
+@@ -33,8 +33,8 @@
+ extern "C" void __cdecl _initterm(void *a, void *b);
+ 
+ namespace {
+-__declspec(allocate(".CRT$XTW")) void *before_global_dtors = 0;
+-__declspec(allocate(".CRT$XTY")) void *after_global_dtors = 0;
++IN_SECTION(".CRT$XTW") void *before_global_dtors = 0;
++IN_SECTION(".CRT$XTY") void *after_global_dtors = 0;
+ 
+ void UnregisterGlobals() {
+   _initterm(&before_global_dtors, &after_global_dtors);
+@@ -47,7 +47,7 @@
+ // atexit() is initialized (.CRT$XIC).  As this is executed before C++
+ // initializers (think ctors for globals), UnregisterGlobals gets executed after
+ // dtors for C++ globals.
+-extern "C" __declspec(allocate(".CRT$XID")) int (
++extern "C" IN_SECTION(".CRT$XID") int (
+     *__asan_schedule_unregister_globals)() = ScheduleUnregisterGlobals;
+ WIN_FORCE_LINK(__asan_schedule_unregister_globals)
+ 
+--- a/compiler-rt/lib/sanitizer_common/sanitizer_coverage_win_sections.cpp
++++ b/compiler-rt/lib/sanitizer_common/sanitizer_coverage_win_sections.cpp
+@@ -25,14 +25,18 @@
+ 
+ #include "sanitizer_platform.h"
+ #if SANITIZER_WINDOWS
++#include "sanitizer_win_defs.h"
++#include "sanitizer_internal_defs.h"
+ #include <stdint.h>
+ 
+ extern "C" {
+ // Use uint64_t so the linker won't need to add any padding if it tries to word
+ // align the start of the 8-bit counters array. The array will always start 8
+ // bytes after __start_sancov_cntrs.
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma section(".SCOV$CA", read, write)
+-__declspec(allocate(".SCOV$CA")) uint64_t __start___sancov_cntrs = 0;
++#endif
++IN_SECTION(".SCOV$CA") uint64_t __start___sancov_cntrs = 0;
+ 
+ // Even though we said not to align __stop__sancov_cntrs (using the "align"
+ // declspec), MSVC's linker may try to align the section, .SCOV$CZ, containing
+@@ -41,27 +45,38 @@
+ // padding would be added to align .SCOVP$Z, However, if .SCOV$CZ section is 1
+ // byte, the linker won't try to align it on an 8-byte boundary, so use a
+ // uint8_t for __stop_sancov_cntrs.
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma section(".SCOV$CZ", read, write)
+-__declspec(allocate(".SCOV$CZ")) __declspec(align(1)) uint8_t
+-    __stop___sancov_cntrs = 0;
++#endif
++IN_SECTION(".SCOV$CZ") ALIGNED(1) uint8_t __stop___sancov_cntrs = 0;
+ 
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma section(".SCOV$GA", read, write)
+-__declspec(allocate(".SCOV$GA")) uint64_t __start___sancov_guards = 0;
++#endif
++IN_SECTION(".SCOV$GA") uint64_t __start___sancov_guards = 0;
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma section(".SCOV$GZ", read, write)
+-__declspec(allocate(".SCOV$GZ")) __declspec(align(1)) uint8_t
+-    __stop___sancov_guards = 0;
++#endif
++IN_SECTION(".SCOV$GZ") ALIGNED(1) uint8_t __stop___sancov_guards = 0;
+ 
+ // The guard array and counter array should both be merged into the .data
+ // section to reduce the number of PE sections. However, because PCTable is
+ // constant it should be merged with the .rdata section.
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma comment(linker, "/MERGE:.SCOV=.data")
++#endif
+ 
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma section(".SCOVP$A", read)
+-__declspec(allocate(".SCOVP$A")) uint64_t __start___sancov_pcs = 0;
++#endif
++IN_SECTION(".SCOVP$A") uint64_t __start___sancov_pcs = 0;
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma section(".SCOVP$Z", read)
+-__declspec(allocate(".SCOVP$Z")) __declspec(align(1)) uint8_t
+-    __stop___sancov_pcs = 0;
++#endif
++IN_SECTION(".SCOVP$Z") ALIGNED(1) uint8_t __stop___sancov_pcs = 0;
+ 
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma comment(linker, "/MERGE:.SCOVP=.rdata")
++#endif
+ }
+ #endif  // SANITIZER_WINDOWS
+--- a/compiler-rt/lib/sanitizer_common/sanitizer_win.cpp
++++ b/compiler-rt/lib/sanitizer_common/sanitizer_win.cpp
+@@ -763,8 +763,10 @@
+   return ret;
+ }
+ 
++#if !defined(__GNUC__) || defined(__clang__)
+ #pragma section(".CRT$XID", long, read)
+-__declspec(allocate(".CRT$XID")) int (*__run_atexit)() = RunAtexit;
++#endif
++IN_SECTION(".CRT$XID") int (*__run_atexit)() = RunAtexit;
+ #endif
+ 
+ // ------------------ sanitizer_libc.h
+--- a/compiler-rt/lib/sanitizer_common/sanitizer_win_defs.h
++++ b/compiler-rt/lib/sanitizer_common/sanitizer_win_defs.h
+@@ -43,6 +43,13 @@
+ #define STRINGIFY_(A) #A
+ #define STRINGIFY(A) STRINGIFY_(A)
+ 
++// MSVC/Clang: #pragma section + __declspec(allocate). MinGW GCC: section attr.
++#if !defined(__GNUC__) || defined(__clang__)
++# define IN_SECTION(n) __declspec(allocate(n))
++#else
++# define IN_SECTION(n) __attribute__((section(n)))
++#endif
++
+ #if !SANITIZER_GO
+ 
+ // ----------------- A workaround for the absence of weak symbols --------------
+--- a/compiler-rt/lib/sanitizer_common/sanitizer_win_thunk_interception.cpp
++++ b/compiler-rt/lib/sanitizer_common/sanitizer_win_thunk_interception.cpp
+@@ -55,20 +55,19 @@
+ #  define INTERFACE_WEAK_FUNCTION(Name) REGISTER_WEAK_FUNCTION(Name)
+ #  include "sanitizer_common_interface.inc"
+ 
+-#  pragma section(".INTR$A", read)  // intercept begin
+-#  pragma section(".INTR$Z", read)  // intercept end
+-#  pragma section(".WEAK$A", read)  // weak begin
+-#  pragma section(".WEAK$Z", read)  // weak end
++#  if !defined(__GNUC__) || defined(__clang__)
++#    pragma section(".INTR$A", read)  // intercept begin
++#    pragma section(".INTR$Z", read)  // intercept end
++#    pragma section(".WEAK$A", read)  // weak begin
++#    pragma section(".WEAK$Z", read)  // weak end
++#  endif
+ 
+ extern "C" {
+-__declspec(allocate(
+-    ".INTR$A")) sanitizer_thunk __sanitizer_intercept_thunk_begin;
+-__declspec(allocate(".INTR$Z")) sanitizer_thunk __sanitizer_intercept_thunk_end;
+-
+-__declspec(allocate(
+-    ".WEAK$A")) sanitizer_thunk __sanitizer_register_weak_thunk_begin;
+-__declspec(allocate(
+-    ".WEAK$Z")) sanitizer_thunk __sanitizer_register_weak_thunk_end;
++IN_SECTION(".INTR$A") sanitizer_thunk __sanitizer_intercept_thunk_begin;
++IN_SECTION(".INTR$Z") sanitizer_thunk __sanitizer_intercept_thunk_end;
++
++IN_SECTION(".WEAK$A") sanitizer_thunk __sanitizer_register_weak_thunk_begin;
++IN_SECTION(".WEAK$Z") sanitizer_thunk __sanitizer_register_weak_thunk_end;
+ }
+ 
+ extern "C" int __sanitizer_thunk_init() {
+@@ -91,8 +90,10 @@
+ 
+ // We want to call dll_thunk_init before C/C++ initializers / constructors are
+ // executed, otherwise functions like memset might be invoked.
+-#  pragma section(".CRT$XIB", long, read)
+-__declspec(allocate(".CRT$XIB")) int (*__sanitizer_thunk_init_ptr)() =
++#  if !defined(__GNUC__) || defined(__clang__)
++#    pragma section(".CRT$XIB", long, read)
++#  endif
++IN_SECTION(".CRT$XIB") int (*__sanitizer_thunk_init_ptr)() =
+     __sanitizer_thunk_init;
+ 
+ static void WINAPI sanitizer_thunk_thread_init(void *mod, unsigned long reason,
+@@ -101,8 +102,10 @@
+     __sanitizer_thunk_init();
+ }
+ 
+-#  pragma section(".CRT$XLAB", long, read)
+-__declspec(allocate(".CRT$XLAB")) void(
++#  if !defined(__GNUC__) || defined(__clang__)
++#    pragma section(".CRT$XLAB", long, read)
++#  endif
++IN_SECTION(".CRT$XLAB") void(
+     WINAPI *__sanitizer_thunk_thread_init_ptr)(void *, unsigned long, void *) =
+     sanitizer_thunk_thread_init;
+ 
+--- a/compiler-rt/lib/sanitizer_common/sanitizer_win_thunk_interception.h
++++ b/compiler-rt/lib/sanitizer_common/sanitizer_win_thunk_interception.h
+@@ -46,6 +46,13 @@
+ // Use .INTR segment to register function pointers that are iterated over during
+ // startup that will replace local_function with sanitizer_export.
+ 
++#if defined(__MINGW32__) && !defined(__clang__)
++#  define SANITIZER_WIN_THUNK_SECTION(name) __attribute__((section(name)))
++#else
++#  define SANITIZER_WIN_THUNK_SECTION(name) \
++    __pragma(section(name, long, read)) __declspec(allocate(name))
++#endif
++
+ #define INTERCEPT_LIBRARY_FUNCTION(local_function, sanitizer_export)   \
+   extern "C" void local_function();                                    \
+   static int intercept_##local_function() {                            \
+@@ -53,8 +60,8 @@
+         sanitizer_export,                                              \
+         reinterpret_cast<__sanitizer::uptr>(local_function));          \
+   }                                                                    \
+-  __pragma(section(".INTR$M", long, read)) __declspec(allocate(        \
+-      ".INTR$M")) int (*__sanitizer_static_thunk_##local_function)() = \
++  SANITIZER_WIN_THUNK_SECTION(".INTR$M")                               \
++  int (*__sanitizer_static_thunk_##local_function)() =                 \
+       intercept_##local_function;
+ 
+ // ------------------ Weak symbol registration macros ---------------------- //
+@@ -82,7 +89,7 @@
+     }                                                                   \
+     return 0;                                                           \
+   }                                                                     \
+-  __pragma(section(".WEAK$M", long, read)) __declspec(allocate(         \
+-      ".WEAK$M")) int (*__sanitizer_register_weak_##local_function)() = \
++  SANITIZER_WIN_THUNK_SECTION(".WEAK$M")                               \
++  int (*__sanitizer_register_weak_##local_function)() =                  \
+       register_weak_##local_function;
+ #endif  // SANITIZER_WIN_STATIC_RUNTIME_THUNK_H

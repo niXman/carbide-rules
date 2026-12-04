@@ -1,0 +1,15 @@
+static libcrypto on Windows references crypt32. pkg-config without
+--static omits that library, so the OpenSSL link test fails.
+
+--- curl-8.23.0/configure
++++ curl-8.23.0/configure
+@@ -27744,6 +27744,9 @@
+     CPPFLAGS="$CPPFLAGS $SSL_CPPFLAGS"
+   LDFLAGS="$LDFLAGS $SSL_LDFLAGS"
+   LDFLAGSPC="$LDFLAGSPC $SSL_LDFLAGS"
++  if test "$curl_cv_native_windows" = "yes"; then
++    LIBS="$LIBS -lcrypt32"
++  fi
+ 
+   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for HMAC_Update in -lcrypto" >&5
+ printf %s "checking for HMAC_Update in -lcrypto... " >&6; }

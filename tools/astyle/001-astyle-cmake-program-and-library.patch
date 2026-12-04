@@ -1,0 +1,123 @@
+--- a/astyle-3.6.24/AStyle/CMakeLists.txt
++++ b/astyle-3.6.24/AStyle/CMakeLists.txt
+@@ -46,6 +46,7 @@
+  # Define the output type
+  if(BUILD_SHARED_LIBS OR BUILD_STATIC_LIBS)
+     add_library(astyle ${SRCS})
++    add_executable(astyle_cli ${SRCS})
+ else()
+     add_executable(astyle ${SRCS})
+ endif()
+@@ -95,13 +96,6 @@
+ 
+ # Linker options:
+ 
+-# Strip release builds
+-if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "MinSizeRel")
+-	if(NOT BUILD_STATIC_LIBS AND NOT BORLAND AND NOT MSVC)
+-		add_custom_command(TARGET astyle POST_BUILD
+-						   COMMAND ${CMAKE_STRIP} $<TARGET_FILE_NAME:astyle>)
+-	endif()
+-endif()
+ # Shared library options
+ if(BUILD_SHARED_LIBS)
+ 	set(CMAKE_SHARED_LIBRARY_LINK_CXX_FLAGS "")     # remove -rdynamic
+@@ -109,10 +103,8 @@
+ 		# need static linking because cannot find the intel libraries at runtime
+ 		set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -static-intel")
+ 	elseif(MINGW)
+-		# minGW dlls don't work
+-		# tdm-gcc dlls work with everything except python
+ 		set(CMAKE_SHARED_LINKER_FLAGS
+-			"${CMAKE_SHARED_LINKER_FLAGS} -Wl,--add-stdcall-alias -Wl,--dll")
++			"${CMAKE_SHARED_LINKER_FLAGS} -Wl,--export-all-symbols -Wl,--add-stdcall-alias -Wl,--dll")
+ 	elseif(BORLAND)
+ 		# use a development environment to compile Borland dlls
+ 	endif()
+@@ -129,44 +121,28 @@
+ 
+ option(INSTALL_DOC ON)
+ 
++include(GNUInstallDirs)
++
++if(TARGET astyle_cli)
++    target_compile_options(astyle_cli PRIVATE -Wall -Wextra -fno-rtti -fno-exceptions)
++    set_target_properties(astyle_cli PROPERTIES OUTPUT_NAME astyle)
++    install(TARGETS astyle_cli RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
++elseif(TARGET astyle)
++    install(TARGETS astyle RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
++endif()
++
+ if(BUILD_SHARED_LIBS OR BUILD_STATIC_LIBS)
+-    if(NOT WIN32)
+-        install(TARGETS astyle DESTINATION lib)
+-    endif()
+-else()
+-    if(SKBUILD)
+-        install(TARGETS astyle DESTINATION "${SKBUILD_SCRIPTS_DIR}")
+-        if(INSTALL_DOC)
+-            install(FILES ${DOCS} DESTINATION "${SKBUILD_DATA_DIR}/share/doc/astyle/html")
+-            install(FILES ${MAN} DESTINATION "${SKBUILD_DATA_DIR}/share/man/man1")
+-        endif()
+-    elseif(WIN32)
+-        set(pf86 "PROGRAMFILES(x86)")
+-        set(prog_files $ENV{${pf86}})
+-        if(NOT ${prog_files})
+-            set(prog_files $ENV{PROGRAMFILES})
+-        endif()
+-        install(TARGETS astyle DESTINATION "${prog_files}/AStyle")
+-        install(FILES ${DOCS} DESTINATION "${prog_files}/AStyle/doc")
+-    elseif(APPLE)
+-        # install to the default /usr/local/bin because of SIP restrictions
+-        install(TARGETS astyle DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+-        if(INSTALL_DOC)
+-            install(FILES ${DOCS} DESTINATION "${CMAKE_INSTALL_PREFIX}/share/doc/astyle/html")
+-        endif()
+-    else()
+-        # change default to /usr/bin, the same as package installs
+-        if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+-            set(CMAKE_INSTALL_PREFIX "/usr")
+-		endif()
+-        install(TARGETS astyle DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+-        if(INSTALL_DOC)
+-            install(FILES ${DOCS} DESTINATION "${CMAKE_INSTALL_PREFIX}/share/doc/astyle/html")
+-            install(FILES ${MAN} DESTINATION "${CMAKE_INSTALL_PREFIX}/share/man/man1")
+-        endif()
+-	endif()
++    install(TARGETS astyle
++        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
++        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ endif()
+ 
++install(FILES src/astyle.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
++
++if(INSTALL_DOC)
++    install(FILES ${MAN} DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
++endif()
+ 
+ # output files:
+ 
+@@ -179,19 +155,9 @@
+         set_property(TARGET astyle PROPERTY OUTPUT_NAME astylej)
+     endif()
+ elseif(BUILD_SHARED_LIBS)
+-    if(WIN32)
+-        set_property(TARGET astyle PROPERTY OUTPUT_NAME AStyle32)
+-        set_property(TARGET astyle PROPERTY PREFIX "")
+-    endif()
+-elseif(BUILD_STATIC_LIBS)
+-    if(WIN32)
+-        set_property(TARGET astyle PROPERTY OUTPUT_NAME AStyleLib)
+-        set_property(TARGET astyle PROPERTY PREFIX "")
+-    endif()
+-else()
+-    if(WIN32)
+-        set_property(TARGET astyle PROPERTY OUTPUT_NAME AStyle)
+-    endif()
++    set_target_properties(astyle PROPERTIES
++        RUNTIME_OUTPUT_NAME "astyle-${MAJORVER}"
++        ARCHIVE_OUTPUT_NAME "astyle")
+ endif()
+ 
+ 

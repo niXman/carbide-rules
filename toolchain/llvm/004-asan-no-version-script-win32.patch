@@ -1,0 +1,11 @@
+--- a/compiler-rt/lib/asan/CMakeLists.txt
++++ b/compiler-rt/lib/asan/CMakeLists.txt
+@@ -356,7 +356,7 @@
+   # On AIX, we only need the static libraries.
+   if (NOT "${CMAKE_SYSTEM_NAME}" MATCHES "AIX")
+   foreach(arch ${ASAN_SUPPORTED_ARCH})
+-    if (COMPILER_RT_HAS_VERSION_SCRIPT)
++    if (COMPILER_RT_HAS_VERSION_SCRIPT AND NOT WIN32)
+       if(WIN32)
+         set(SANITIZER_RT_VERSION_LIST_LIBS clang_rt.asan-${arch})
+       else()

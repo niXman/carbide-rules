@@ -1,0 +1,81 @@
+run each multi-file recipe once under make -j.
+
+--- gettext-1.0/gettext-tools/src/Makefile.am
++++ gettext-1.0/gettext-tools/src/Makefile.am
+@@ -433,7 +433,7 @@
+ LT_LIBTEXTSTYLE = @LTLIBTEXTSTYLE@
+ else
+ # How to get the include files of libtextstyle.
+-textstyle.h textstyle/version.h textstyle/woe32dll.h:
++textstyle.h textstyle/version.h textstyle/woe32dll.h &:
+ 	here=`pwd`; \
+ 	cd ../../libtextstyle/lib && \
+ 	  $(MAKE) install-nobase_includeHEADERS install-nobase_nodist_includeHEADERS DESTDIR= includedir="$$here"
+@@ -756,7 +756,7 @@
+ # postprocess the generated files and we don't want that unpostprocessed files
+ # remain in place if the user interrupts the build through Ctrl-C.
+ 
+-read-po-gram.c read-po-gram.h: read-po-gram.y
++read-po-gram.c read-po-gram.h &: read-po-gram.y
+ 	$(AM_V_YACC)$(BISON) -d $(YFLAGS) $(AM_YFLAGS) $(srcdir)/read-po-gram.y \
+ 	&& test ':' = '$(BISON)' || { \
+ 	  sed -e 's|".*/read-po-gram\.y"|"read-po-gram.y"|' \
+@@ -776,7 +776,7 @@
+ EXTRA_DIST += read-po-gram.c read-po-gram.h
+ 
+ 
+-cldr-plural.c cldr-plural.h: cldr-plural.y
++cldr-plural.c cldr-plural.h &: cldr-plural.y
+ 	$(AM_V_YACC)$(BISON) -d $(YFLAGS) $(AM_YFLAGS) $(srcdir)/cldr-plural.y \
+ 	&& test ':' = '$(BISON)' || { \
+ 	  sed -e 's|".*/cldr-plural\.y"|"cldr-plural.y"|' \
+@@ -970,8 +970,3 @@
+ endif
+ 
+ 
+-# This Makefile contains rules which don't work with parallel make,
+-# namely those which build textstyle.h, read-po-gram.c, cldr-plural.c.
+-# See <https://lists.gnu.org/archive/html/bug-make/2019-05/msg00011.html>.
+-# So, turn off parallel execution in this Makefile.
+-.NOTPARALLEL:
+--- gettext-1.0/gettext-tools/src/Makefile.in
++++ gettext-1.0/gettext-tools/src/Makefile.in
+@@ -8589,7 +8589,7 @@
+ .PRECIOUS: Makefile
+ 
+ # How to get the include files of libtextstyle.
+-@USE_INSTALLED_LIBTEXTSTYLE_FALSE@textstyle.h textstyle/version.h textstyle/woe32dll.h:
++@USE_INSTALLED_LIBTEXTSTYLE_FALSE@textstyle.h textstyle/version.h textstyle/woe32dll.h &:
+ @USE_INSTALLED_LIBTEXTSTYLE_FALSE@	here=`pwd`; \
+ @USE_INSTALLED_LIBTEXTSTYLE_FALSE@	cd ../../libtextstyle/lib && \
+ @USE_INSTALLED_LIBTEXTSTYLE_FALSE@	  $(MAKE) install-nobase_includeHEADERS install-nobase_nodist_includeHEADERS DESTDIR= includedir="$$here"
+@@ -8642,7 +8642,7 @@
+ # postprocess the generated files and we don't want that unpostprocessed files
+ # remain in place if the user interrupts the build through Ctrl-C.
+ 
+-read-po-gram.c read-po-gram.h: read-po-gram.y
++read-po-gram.c read-po-gram.h &: read-po-gram.y
+ 	$(AM_V_YACC)$(BISON) -d $(YFLAGS) $(AM_YFLAGS) $(srcdir)/read-po-gram.y \
+ 	&& test ':' = '$(BISON)' || { \
+ 	  sed -e 's|".*/read-po-gram\.y"|"read-po-gram.y"|' \
+@@ -8657,7 +8657,7 @@
+ 	  && mv read-po-gram.h-tmp $(srcdir)/read-po-gram.h; \
+ 	}
+ 
+-cldr-plural.c cldr-plural.h: cldr-plural.y
++cldr-plural.c cldr-plural.h &: cldr-plural.y
+ 	$(AM_V_YACC)$(BISON) -d $(YFLAGS) $(AM_YFLAGS) $(srcdir)/cldr-plural.y \
+ 	&& test ':' = '$(BISON)' || { \
+ 	  sed -e 's|".*/cldr-plural\.y"|"cldr-plural.y"|' \
+@@ -8775,11 +8775,6 @@
+ @WOE32_TRUE@gettext.res : $(top_srcdir)/../windows/gettext.rc
+ @WOE32_TRUE@	$(WINDRES) `$(SHELL) $(top_srcdir)/../windows/windres-options --escape $(VERSION)` -i $(top_srcdir)/../windows/gettext.rc -o gettext.res --output-format=coff
+ 
+-# This Makefile contains rules which don't work with parallel make,
+-# namely those which build textstyle.h, read-po-gram.c, cldr-plural.c.
+-# See <https://lists.gnu.org/archive/html/bug-make/2019-05/msg00011.html>.
+-# So, turn off parallel execution in this Makefile.
+-.NOTPARALLEL:
+ 
+ # Tell versions [3.59,3.63) of GNU make to not export all variables.
+ # Otherwise a system limit (for SysV at least) may be exceeded.

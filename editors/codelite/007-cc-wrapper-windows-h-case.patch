@@ -1,0 +1,9 @@
+--- a/submodules/cc-wrapper/src/winproc.cpp
++++ b/submodules/cc-wrapper/src/winproc.cpp
+@@ -1,5 +1,5 @@
+ #ifdef _WIN32
+-#include <Windows.h>
++#include <windows.h>
+ #include <conio.h>
+ #include <io.h>
+ #include <limits.h>

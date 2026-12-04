@@ -1,0 +1,35 @@
+config.h.vs blanks __attribute__ for MSVC. gcc needs the keyword so the CRT intrinsic headers keep their vector types.
+
+--- a/contrib/win32/openssh/config.h.vs
++++ b/contrib/win32/openssh/config.h.vs
+@@ -1712,7 +1712,9 @@
+ #include <signal.h>
+ #include <io.h>
+ 
++#ifndef __GNUC__
+ #define __attribute__(A)
++#endif
+ 
+ /* disable inclusion of compatability definitions in CRT headers */
+ #define __STDC__ 1
+--- a/contrib/win32/win32compat/Debug.h
++++ b/contrib/win32/win32compat/Debug.h
+@@ -1,5 +1,5 @@
+ #pragma once
+-#ifndef __attribute__
++#if !defined(__GNUC__) && !defined(__attribute__)
+ #define __attribute__(A)
+ #endif
+ 
+--- a/contrib/win32/win32compat/ssh-agent/agent-request.h
++++ b/contrib/win32/win32compat/ssh-agent/agent-request.h
+@@ -2,7 +2,9 @@
+ typedef unsigned short u_int16_t;
+ typedef unsigned int u_int32_t;
+ typedef unsigned __int64 u_int64_t;
++#ifndef __GNUC__
+ #define __attribute__(a)
++#endif
+ #include <stdint.h>
+ #include "sshkey.h"
+ #include "sshbuf.h"

@@ -1,0 +1,22 @@
+diff -ruN zlib-1.3.1-orig/contrib/minizip/Makefile.am zlib-1.3.1/contrib/minizip/Makefile.am
+--- zlib-1.3.1-orig/contrib/minizip/Makefile.am	2012-03-27 06:17:41.000000000 +0300
++++ zlib-1.3.1/contrib/minizip/Makefile.am	2026-05-30 00:00:00.000000000 +0000
+@@ -22,7 +22,7 @@
+ 	zip.c \
+ 	${iowin32_src}
+ 
+-libminizip_la_LDFLAGS = $(AM_LDFLAGS) -version-info 1:0:0 -lz
++libminizip_la_LDFLAGS = $(AM_LDFLAGS) -no-undefined -version-info 1:0:0 -lz -lbz2
+ 
+ minizip_includedir = $(includedir)/minizip
+ minizip_include_HEADERS = \
+diff -ruN zlib-1.3.1-orig/contrib/minizip/minizip.pc.in zlib-1.3.1/contrib/minizip/minizip.pc.in
+--- zlib-1.3.1-orig/contrib/minizip/minizip.pc.in	2011-11-13 22:42:47.000000000 +0200
++++ zlib-1.3.1/contrib/minizip/minizip.pc.in	2025-09-22 16:04:59.551953668 +0300
+@@ -8,5 +8,5 @@
+ Requires:
+ Version: @PACKAGE_VERSION@
+ Libs: -L${libdir} -lminizip
+-Libs.private: -lz
++Libs.private: -lz -lbz2
+ Cflags: -I${includedir}

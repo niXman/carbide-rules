@@ -1,0 +1,17 @@
+static libcrypto needs ws2_32, gdi32 and crypt32 after -lcrypto.
+
+--- libssh2-1.11.1/configure.ac
++++ libssh2-1.11.1/configure.ac
+@@ -409,6 +409,12 @@
+ 
+ LIBS="${LIBS} ${LTLIBZ}"
+ 
++case "$host" in
++    *-mingw*)
++    LIBS="$LIBS -lws2_32 -lgdi32 -lcrypt32"
++    ;;
++esac
++
+ LIBSSH2_PC_LIBS_PRIVATE=$LIBS
+ AC_SUBST(LIBSSH2_PC_LIBS_PRIVATE)
+ 

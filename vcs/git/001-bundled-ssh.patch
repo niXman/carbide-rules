@@ -1,0 +1,61 @@
+--- a/connect.c
++++ b/connect.c
+@@ -15,6 +15,7 @@
+ #include "string-list.h"
+ #include "oid-array.h"
+ #include "path.h"
++#include "exec-cmd.h"
+ #include "transport.h"
+ #include "trace2.h"
+ #include "strbuf.h"
+@@ -1396,11 +1397,29 @@
+ }
+ 
+ /* Prepare a child_process for use by Git's SSH-tunneled transport. */
++/*
++ * ssh shipped in this prefix, next to git. the path comes from the
++ * executable location, so the choice follows the tree when it is moved.
++ * GIT_SSH, GIT_SSH_COMMAND and core.sshCommand still take priority.
++ */
++static char *bundled_ssh(void)
++{
++	char *path = system_path("bin/ssh.exe");
++
++	if (access(path, F_OK)) {
++		free(path);
++		return NULL;
++	}
++
++	return path;
++}
++
+ static void fill_ssh_args(struct child_process *conn, const char *ssh_host,
+ 			  const char *port, enum protocol_version version,
+ 			  int flags)
+ {
+ 	const char *ssh;
++	char *bundled = NULL;
+ 	enum ssh_variant variant;
+ 
+ 	if (looks_like_command_line_option(ssh_host))
+@@ -1418,8 +1437,10 @@
+ 		conn->use_shell = 0;
+ 
+ 		ssh = getenv("GIT_SSH");
+-		if (!ssh)
+-			ssh = "ssh";
++		if (!ssh) {
++			bundled = bundled_ssh();
++			ssh = bundled ? bundled : "ssh";
++		}
+ 		variant = determine_ssh_variant(ssh, 0);
+ 	}
+ 
+@@ -1442,6 +1463,7 @@
+ 	push_ssh_options(&conn->args, &conn->env, variant, port, version,
+ 			 flags);
+ 	strvec_push(&conn->args, ssh_host);
++	free(bundled);
+ }
+ 
+ /*

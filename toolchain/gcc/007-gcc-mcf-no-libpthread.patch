@@ -1,0 +1,28 @@
+mcf threads are linked as -lmcfgthread from REAL_LIBGCC_SPEC.
+-fopenmp turns on -pthread, and LIB_SPEC then added -lpthread.
+Drop that library for TARGET_USING_MCFGTHREAD. -pthread still defines _REENTRANT.
+
+--- a/gcc/config/mingw/mingw32.h	2026-08-07 10:46:05.935462643 +0300
++++ b/gcc/config/mingw/mingw32.h	2026-11-04 12:40:33.057448297 +0200
+@@ -114,12 +114,21 @@
+ /* For Windows applications, include more libraries, but always include
+    kernel32.  */
+ #undef LIB_SPEC
++#ifdef TARGET_USING_MCFGTHREAD
++/* -lmcfgthread comes from REAL_LIBGCC_SPEC. -pthread must not add -lpthread. */
++#define LIB_SPEC "%{pg:-lgmon} " \
++		 "%{mwindows:-lgdi32 -lcomdlg32} " \
++     "%{fvtable-verify=preinit:-lvtv -lpsapi; \
++        fvtable-verify=std:-lvtv -lpsapi} " \
++                 "-ladvapi32 -lshell32 -luser32 -lkernel32"
++#else
+ #define LIB_SPEC "%{pg:-lgmon} %{" SPEC_PTHREAD1 ":-lpthread} " \
+ 		 "%{" SPEC_PTHREAD2 ": } " \
+ 		 "%{mwindows:-lgdi32 -lcomdlg32} " \
+      "%{fvtable-verify=preinit:-lvtv -lpsapi; \
+         fvtable-verify=std:-lvtv -lpsapi} " \
+                  "-ladvapi32 -lshell32 -luser32 -lkernel32"
++#endif
+ 
+ /* Weak symbols do not get resolved if using a Windows dll import lib.
+    Make the unwind registration references strong undefs.  */

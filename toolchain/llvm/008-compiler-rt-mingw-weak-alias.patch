@@ -1,0 +1,98 @@
+--- a/clang/lib/Driver/ToolChains/MinGW.cpp
++++ b/clang/lib/Driver/ToolChains/MinGW.cpp
+@@ -224,6 +224,9 @@
+   Args.AddLastArg(CmdArgs, options::OPT_t);
+   Args.AddAllArgs(CmdArgs, options::OPT_u_Group);
+ 
++  if (Sanitize.needsAsanRt())
++    CmdArgs.push_back("--export-all-symbols");
++
+   // Add asan_dynamic as the first import lib before other libs. This allows
+   // asan to be initialized as early as possible to increase its instrumentation
+   // coverage to include other user DLLs which has not been built with asan.
+--- a/compiler-rt/lib/sanitizer_common/sanitizer_win_defs.h
++++ b/compiler-rt/lib/sanitizer_common/sanitizer_win_defs.h
+@@ -72,6 +72,21 @@
+ // So, a workaround is to force linkage with the modules that include weak
+ // definitions, with the following macro: WIN_FORCE_LINK()
+ 
++#if defined(__MINGW32__) && !defined(__clang__)
++// GCC has no __pragma. GNU ld does not implement /alternatename.
++#define WIN_WEAK_ALIAS(Name, Default)                                          \
++  __asm__(".weak " WIN_SYM_PREFIX STRINGIFY(Name) "\n\t"                     \
++          ".set " WIN_SYM_PREFIX STRINGIFY(Name) ", " WIN_SYM_PREFIX           \
++              STRINGIFY(Default));
++#define WIN_FORCE_LINK(Name)                                                   \
++  __asm__(".section .rdata\n\t"                                              \
++          ".globl sanitizer_force_link_" STRINGIFY(Name) "\n\t"              \
++          "sanitizer_force_link_" STRINGIFY(Name) ":\n\t"                    \
++          ".quad " WIN_SYM_PREFIX STRINGIFY(Name) "\n\t"                     \
++          ".section .text");
++// Exporting the weak symbol through .drectve makes ld reject the link.
++#define WIN_EXPORT(ExportedName, Name)
++#else
+ #define WIN_WEAK_ALIAS(Name, Default)                                          \
+   __pragma(comment(linker, "/alternatename:" WIN_SYM_PREFIX STRINGIFY(Name) "="\
+                                              WIN_SYM_PREFIX STRINGIFY(Default)))
+@@ -82,6 +97,7 @@
+ #define WIN_EXPORT(ExportedName, Name)                                         \
+   __pragma(comment(linker, "/export:" WIN_EXPORT_PREFIX STRINGIFY(ExportedName)\
+                                   "=" WIN_EXPORT_PREFIX STRINGIFY(Name)))
++#endif
+ 
+ // We cannot define weak functions on Windows, but we can use WIN_WEAK_ALIAS()
+ // which defines an alias to a default implementation, and only works when
+@@ -112,6 +128,19 @@
+ # define WIN_WEAK_IMPORT_DEF(Name)                                             \
+   WIN_WEAK_ALIAS(Name, WEAK_EXPORT_NAME(Name))
+ 
++#if defined(__MINGW32__) && !defined(__clang__)
++// COFF ld does not give .weak an ELF default. The body is a strong symbol.
++// Name__dll is exported so the executable can replace it at startup.
++#undef WIN_WEAK_EXPORT_DEF
++#undef WIN_WEAK_IMPORT_DEF
++# define WIN_WEAK_EXPORT_DEF(ReturnType, Name, ...)                            \
++  extern "C" ReturnType Name(__VA_ARGS__);                                     \
++  extern "C" __declspec(dllexport) ReturnType WEAK_EXPORT_NAME(Name)(          \
++      __VA_ARGS__) __attribute__((__nothrow__, alias(STRINGIFY(Name))));       \
++  extern "C" ReturnType Name(__VA_ARGS__)
++# define WIN_WEAK_IMPORT_DEF(Name)
++#endif
++
+ // So, for Windows we provide something similar to weak symbols in Linux, with
+ // some differences:
+ // + A default implementation must always be provided.
+--- a/compiler-rt/lib/sanitizer_common/sanitizer_win_thunk_interception.h
++++ b/compiler-rt/lib/sanitizer_common/sanitizer_win_thunk_interception.h
+@@ -75,6 +75,25 @@
+ #  define REGISTER_WEAK_FUNCTION_ADDRESS(fn) &fn
+ #endif
+ 
++#if defined(__MINGW32__) && !defined(__clang__)
++#  ifndef WIN32_LEAN_AND_MEAN
++#    define WIN32_LEAN_AND_MEAN
++#  endif
++#  include <windows.h>
++// The executable exports the user's function. If it did not define one,
++// GetProcAddress fails and the DLL keeps the default body.
++#  define REGISTER_WEAK_FUNCTION(local_function)                               \
++    extern "C" __declspec(dllimport) void WEAK_EXPORT_NAME(local_function)();  \
++    __attribute__((constructor)) static void register_weak_##local_function() {\
++      HMODULE exe = GetModuleHandleA(0);                                       \
++      FARPROC user = exe ? GetProcAddress(exe, SANITIZER_STRINGIFY(local_function)) : 0; \
++      if (!user)                                                               \
++        return;                                                                \
++      __sanitizer::register_weak(                                              \
++          SANITIZER_STRINGIFY(WEAK_EXPORT_NAME(local_function)),               \
++          reinterpret_cast<__sanitizer::uptr>(user));                          \
++    }
++#else
+ #define REGISTER_WEAK_FUNCTION(local_function)                          \
+   extern "C" void local_function();                                     \
+   extern "C" void WEAK_EXPORT_NAME(local_function)();                   \
+@@ -92,4 +111,5 @@
+   SANITIZER_WIN_THUNK_SECTION(".WEAK$M")                               \
+   int (*__sanitizer_register_weak_##local_function)() =                  \
+       register_weak_##local_function;
++#endif
+ #endif  // SANITIZER_WIN_STATIC_RUNTIME_THUNK_H

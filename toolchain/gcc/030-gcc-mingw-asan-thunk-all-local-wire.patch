@@ -1,0 +1,25 @@
+Wire automake all-local / install-exec-local into all-am and
+install-exec-am so libasan_dynamic_runtime_thunk.a is built and
+installed. Patch 029 only appended the rules; without this, make
+never invokes them.
+
+--- a/libsanitizer/asan/Makefile.in	2026-11-29 13:05:14.409133164 +0200
++++ b/libsanitizer/asan/Makefile.in	2026-11-29 13:05:14.399133156 +0200
+@@ -746,7 +746,7 @@
+ 	-rm -f TAGS ID GTAGS GRTAGS GSYMS GPATH tags
+ check-am: all-am
+ check: check-am
+-all-am: Makefile $(LTLIBRARIES) $(HEADERS)
++all-am: Makefile $(LTLIBRARIES) $(HEADERS) all-local
+ installdirs:
+ 	for dir in "$(DESTDIR)$(toolexeclibdir)" "$(DESTDIR)$(toolexeclibdir)"; do \
+ 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
+@@ -811,7 +811,7 @@
+ install-dvi-am:
+ 
+ install-exec-am: install-nodist_toolexeclibHEADERS \
+-	install-toolexeclibLTLIBRARIES
++	install-toolexeclibLTLIBRARIES install-exec-local
+ 
+ install-html: install-html-am
+ 

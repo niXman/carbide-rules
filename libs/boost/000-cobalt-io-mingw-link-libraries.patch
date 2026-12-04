@@ -1,0 +1,22 @@
+--- a/boost-1.91.0-1/libs/cobalt/CMakeLists.txt
++++ b/boost-1.91.0-1/libs/cobalt/CMakeLists.txt
+@@ -108,6 +108,9 @@ if(BOOST_COBALT_SHOULD_BE_INLINE OR BOOST_SUPERPROJECT_VERSION)
+        )
+ 
+     target_link_libraries(boost_cobalt_io PUBLIC boost_cobalt )
++    if(MINGW OR CYGWIN)
++        target_link_libraries(boost_cobalt_io PUBLIC bcrypt mswsock)
++    endif()
+     target_compile_definitions(boost_cobalt_io PRIVATE BOOST_COBALT_IO_SOURCE=1)
+     add_library(Boost::cobalt::io ALIAS boost_cobalt_io)
+ 
+@@ -240,6 +243,9 @@ else()
+                 )
+ 
+     target_link_libraries(boost_cobalt_io PUBLIC boost_cobalt)
++    if(MINGW OR CYGWIN)
++        target_link_libraries(boost_cobalt_io PUBLIC bcrypt mswsock)
++    endif()
+     target_compile_definitions(boost_cobalt_io PRIVATE BOOST_COBALT_IO_SOURCE=1)
+     add_library(Boost::cobalt::io ALIAS boost_cobalt_io)
+ 

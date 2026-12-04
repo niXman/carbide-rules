@@ -1,0 +1,23 @@
+Put BASIC_CFLAGS (-I.) before CPPFLAGS/CFLAGS so git's own headers
+(e.g. archive.h) win over same-named headers from -I$(prefix)/include
+(libarchive's archive.h).
+
+--- a/Makefile
++++ b/Makefile
+@@ -1605,7 +1605,7 @@
+ ALL_COMMANDS_TO_INSTALL += git-upload-pack$(X)
+ endif
+ 
+-ALL_CFLAGS = $(DEVELOPER_CFLAGS) $(CPPFLAGS) $(CFLAGS) $(CFLAGS_APPEND)
++ALL_CFLAGS = $(DEVELOPER_CFLAGS) $(BASIC_CFLAGS) $(CPPFLAGS) $(CFLAGS) $(CFLAGS_APPEND)
+ ALL_LDFLAGS = $(LDFLAGS) $(LDFLAGS_APPEND)
+ 
+ ifndef NO_RUST
+@@ -2564,7 +2564,6 @@
+ BASIC_CFLAGS += -DDEFAULT_HELP_FORMAT='"$(DEFAULT_HELP_FORMAT)"'
+ endif
+ 
+-ALL_CFLAGS += $(BASIC_CFLAGS)
+ ALL_LDFLAGS += $(BASIC_LDFLAGS)
+ 
+ export DIFF TAR INSTALL DESTDIR SHELL_PATH

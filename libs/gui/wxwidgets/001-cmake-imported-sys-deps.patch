@@ -1,0 +1,151 @@
+diff -uNr a/build/cmake/init.cmake b/build/cmake/init.cmake
+--- a/build/cmake/init.cmake	2026-10-09 17:51:24.000000000 +0300
++++ b/build/cmake/init.cmake	2026-11-30 19:21:00.293862076 +0200
+@@ -340,6 +340,8 @@
+     if(NOT LIBLZMA_FOUND)
+         message(WARNING "libLZMA not found, LZMA compression won't be available")
+         wx_option_force_value(wxUSE_LIBLZMA OFF)
++    else()
++        set(LIBLZMA_LIBRARIES LibLZMA::LibLZMA)
+     endif()
+ endif()
+ 
+diff -uNr a/build/cmake/install.cmake b/build/cmake/install.cmake
+--- a/build/cmake/install.cmake	2026-10-09 17:51:24.000000000 +0300
++++ b/build/cmake/install.cmake	2026-11-30 19:21:00.294862067 +0200
+@@ -104,6 +104,7 @@
+ )
+ install(
+     FILES "${projectConfig}" "${versionConfig}"
++          "${wxSOURCE_DIR}/build/cmake/modules/FindPCRE2.cmake"
+     DESTINATION "${wx_cmake_dir}"
+ )
+ 
+diff -uNr a/build/cmake/lib/expat.cmake b/build/cmake/lib/expat.cmake
+--- a/build/cmake/lib/expat.cmake	2026-10-09 17:51:24.000000000 +0300
++++ b/build/cmake/lib/expat.cmake	2026-11-30 19:21:00.293862076 +0200
+@@ -12,6 +12,8 @@
+     if(NOT EXPAT_FOUND)
+         # If the sys library can not be found use builtin
+         wx_option_force_value(wxUSE_EXPAT builtin)
++    else()
++        set(EXPAT_LIBRARIES EXPAT::EXPAT)
+     endif()
+ endif()
+ 
+diff -uNr a/build/cmake/lib/jpeg.cmake b/build/cmake/lib/jpeg.cmake
+--- a/build/cmake/lib/jpeg.cmake	2026-10-09 17:51:24.000000000 +0300
++++ b/build/cmake/lib/jpeg.cmake	2026-11-30 19:21:00.293862076 +0200
+@@ -12,6 +12,8 @@
+     if(NOT JPEG_FOUND)
+         # If the sys library can not be found use builtin
+         wx_option_force_value(wxUSE_LIBJPEG builtin)
++    else()
++        set(JPEG_LIBRARIES JPEG::JPEG)
+     endif()
+ endif()
+ 
+diff -uNr a/build/cmake/lib/png.cmake b/build/cmake/lib/png.cmake
+--- a/build/cmake/lib/png.cmake	2026-10-09 17:51:24.000000000 +0300
++++ b/build/cmake/lib/png.cmake	2026-11-30 19:21:00.293862076 +0200
+@@ -12,6 +12,8 @@
+     if(NOT PNG_FOUND)
+         # If the sys library can not be found use builtin
+         wx_option_force_value(wxUSE_LIBPNG builtin)
++    else()
++        set(PNG_LIBRARIES PNG::PNG)
+     endif()
+ endif()
+ 
+diff -uNr a/build/cmake/lib/regex.cmake b/build/cmake/lib/regex.cmake
+--- a/build/cmake/lib/regex.cmake	2026-10-09 17:51:24.000000000 +0300
++++ b/build/cmake/lib/regex.cmake	2026-11-30 19:21:00.293862076 +0200
+@@ -13,7 +13,7 @@
+         # If the sys library can not be found use builtin
+         wx_option_force_value(wxUSE_REGEX builtin)
+     else()
+-        set(REGEX_LIBRARIES ${PCRE2_LIBRARIES})
++        set(REGEX_LIBRARIES PCRE2::PCRE2)
+         set(REGEX_INCLUDE_DIRS ${PCRE2_INCLUDE_DIRS})
+     endif()
+ endif()
+diff -uNr a/build/cmake/lib/tiff.cmake b/build/cmake/lib/tiff.cmake
+--- a/build/cmake/lib/tiff.cmake	2026-10-09 17:51:24.000000000 +0300
++++ b/build/cmake/lib/tiff.cmake	2026-11-30 19:21:00.293862076 +0200
+@@ -13,6 +13,8 @@
+     if(NOT TIFF_FOUND)
+         # If the sys library can not be found use builtin
+         wx_option_force_value(wxUSE_LIBTIFF builtin)
++    else()
++        set(TIFF_LIBRARIES TIFF::TIFF)
+     endif()
+ endif()
+ 
+diff -uNr a/build/cmake/lib/zlib.cmake b/build/cmake/lib/zlib.cmake
+--- a/build/cmake/lib/zlib.cmake	2026-10-09 17:51:24.000000000 +0300
++++ b/build/cmake/lib/zlib.cmake	2026-11-30 19:21:00.293862076 +0200
+@@ -12,6 +12,8 @@
+     if(NOT ZLIB_FOUND)
+         # If the sys library can not be found use builtin
+         wx_option_force_value(wxUSE_ZLIB builtin)
++    else()
++        set(ZLIB_LIBRARIES ZLIB::ZLIB)
+     endif()
+ endif()
+ 
+diff -uNr a/build/cmake/modules/FindPCRE2.cmake b/build/cmake/modules/FindPCRE2.cmake
+--- a/build/cmake/modules/FindPCRE2.cmake	2026-10-09 17:51:24.000000000 +0300
++++ b/build/cmake/modules/FindPCRE2.cmake	2026-11-30 19:21:00.293862076 +0200
+@@ -41,3 +41,18 @@
+ FIND_PACKAGE_HANDLE_STANDARD_ARGS(PCRE2 REQUIRED_VARS PCRE2_LIBRARIES PCRE2_INCLUDE_DIRS VERSION_VAR PC_PCRE2_VERSION)
+ 
+ mark_as_advanced(PCRE2_LIBRARIES PCRE2_INCLUDE_DIRS)
++
++if(PCRE2_FOUND AND NOT TARGET PCRE2::PCRE2)
++    add_library(PCRE2::PCRE2 UNKNOWN IMPORTED)
++    set_target_properties(PCRE2::PCRE2 PROPERTIES
++        IMPORTED_LOCATION "${PCRE2_LIBRARIES}"
++        INTERFACE_INCLUDE_DIRECTORIES "${PCRE2_INCLUDE_DIRS}"
++    )
++    get_filename_component(_pcre2_ext "${PCRE2_LIBRARIES}" EXT)
++    if(_pcre2_ext STREQUAL ".a")
++        set_property(TARGET PCRE2::PCRE2 APPEND PROPERTY
++            INTERFACE_COMPILE_DEFINITIONS PCRE2_STATIC
++        )
++    endif()
++    unset(_pcre2_ext)
++endif()
+diff -uNr a/build/cmake/wxWidgetsConfig.cmake.in b/build/cmake/wxWidgetsConfig.cmake.in
+--- a/build/cmake/wxWidgetsConfig.cmake.in	2026-10-09 17:51:24.000000000 +0300
++++ b/build/cmake/wxWidgetsConfig.cmake.in	2026-11-30 19:21:00.293862076 +0200
+@@ -193,6 +193,30 @@
+ # make sure Threads targets are available
+ find_dependency(Threads)
+ 
++if("@wxUSE_ZLIB@" STREQUAL "sys")
++    find_dependency(ZLIB)
++endif()
++if("@wxUSE_LIBPNG@" STREQUAL "sys")
++    find_dependency(PNG)
++endif()
++if("@wxUSE_LIBJPEG@" STREQUAL "sys")
++    find_dependency(JPEG)
++endif()
++if("@wxUSE_LIBTIFF@" STREQUAL "sys")
++    find_dependency(TIFF)
++endif()
++if("@wxUSE_EXPAT@" STREQUAL "sys")
++    find_dependency(EXPAT)
++endif()
++if(@wxUSE_LIBLZMA@)
++    find_dependency(LibLZMA)
++endif()
++if("@wxUSE_REGEX@" STREQUAL "sys")
++    list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}")
++    set(PCRE2_CODE_UNIT_WIDTH @PCRE2_CODE_UNIT_WIDTH@)
++    find_dependency(PCRE2)
++endif()
++
+ # if no components are specified in find_package, check all of them
+ if(NOT @PROJECT_NAME@_FIND_COMPONENTS)
+     set(@PROJECT_NAME@_FIND_COMPONENTS ${@PROJECT_NAME@_COMPONENTS})

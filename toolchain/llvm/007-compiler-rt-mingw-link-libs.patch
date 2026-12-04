@@ -1,0 +1,21 @@
+--- a/compiler-rt/cmake/config-ix.cmake
++++ b/compiler-rt/cmake/config-ix.cmake
+@@ -62,7 +62,7 @@
+       set(MINGW_RUNTIME gcc_s gcc)
+     endif()
+     set(MINGW_LIBRARIES mingw32 ${MINGW_RUNTIME} moldname mingwex msvcrt advapi32
+-                        shell32 user32 kernel32 mingw32 ${MINGW_RUNTIME}
++                        shell32 user32 kernel32 synchronization mingw32 ${MINGW_RUNTIME}
+                         moldname mingwex msvcrt)
+     list(APPEND CMAKE_REQUIRED_LIBRARIES ${MINGW_LIBRARIES})
+   endif()
+--- a/compiler-rt/lib/ubsan/CMakeLists.txt
++++ b/compiler-rt/lib/ubsan/CMakeLists.txt
+@@ -72,6 +72,7 @@
+ append_list_if(COMPILER_RT_HAS_LIBLOG log UBSAN_DYNAMIC_LIBS)
+ append_list_if(COMPILER_RT_HAS_LIBRT rt UBSAN_DYNAMIC_LIBS)
+ append_list_if(COMPILER_RT_HAS_LIBPTHREAD pthread UBSAN_DYNAMIC_LIBS)
++append_list_if(MINGW "${MINGW_LIBRARIES}" UBSAN_DYNAMIC_LIBS)
+ if (COMPILER_RT_ENABLE_INTERNAL_SYMBOLIZER)
+   append_list_if(COMPILER_RT_HAS_LIBM m UBSAN_DYNAMIC_LIBS)
+ endif()

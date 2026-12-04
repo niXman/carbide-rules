@@ -1,0 +1,156 @@
+--- crypto/defaults.c.orig
++++ crypto/defaults.c
+@@ -143,6 +143,76 @@
+ }
+ #endif /* defined(_WIN32) && defined(OSSL_WINCTX) */
+ 
++#if defined(__MINGW32__)
++/*
++ * libcrypto is installed in bin/. certs, engines and modules sit at fixed
++ * offsets from that directory, so a moved prefix still resolves.
++ */
++static char *ossl_reloc_from_module(const char *relative)
++{
++    HMODULE handle = NULL;
++    char module_path[MAX_PATH];
++    DWORD length;
++    char *slash;
++    const char *tail;
++    size_t dir_len;
++    size_t tail_len;
++    char *result;
++
++    if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS
++                            | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
++                            (LPCSTR)ossl_reloc_from_module, &handle))
++        return NULL;
++
++    length = GetModuleFileNameA(handle, module_path, MAX_PATH);
++    if (length == 0 || length >= MAX_PATH)
++        return NULL;
++
++    module_path[length] = '\0';
++    for (slash = module_path; *slash != '\0'; slash++) {
++        if (*slash == '\\')
++            *slash = '/';
++    }
++
++    slash = strrchr(module_path, '/');
++    if (slash == NULL)
++        return NULL;
++
++    tail = relative;
++    if (strncmp(relative, "../", 3) == 0) {
++        *slash = '\0';
++        slash = strrchr(module_path, '/');
++        if (slash == NULL)
++            return NULL;
++        tail = relative + 3;
++    }
++    slash[1] = '\0';
++
++    dir_len = strlen(module_path);
++    tail_len = strlen(tail);
++    result = malloc(dir_len + tail_len + 1);
++    if (result == NULL)
++        return NULL;
++    memcpy(result, module_path, dir_len);
++    memcpy(result + dir_len, tail, tail_len + 1);
++    return result;
++}
++
++static const char *ossl_mingw_dir(int slot, const char *relative,
++                                  const char *fallback)
++{
++    static char *reloc[3] = { NULL, NULL, NULL };
++
++    if (slot < 0 || slot > 2)
++        return fallback;
++    if (reloc[slot] == NULL)
++        reloc[slot] = ossl_reloc_from_module(relative);
++    if (reloc[slot] == NULL)
++        return fallback;
++    return reloc[slot];
++}
++#endif
++
+ /**
+  * @brief Get the directory where OpenSSL is installed.
+  *
+@@ -154,6 +224,8 @@
+     if (!RUN_ONCE(&defaults_setup_init, do_defaults_setup))
+         return NULL;
+     return (const char *)openssldirptr;
++#elif defined(__MINGW32__)
++    return ossl_mingw_dir(0, "../etc/ssl", OPENSSLDIR);
+ #else
+     return OPENSSLDIR;
+ #endif
+@@ -170,6 +242,8 @@
+     if (!RUN_ONCE(&defaults_setup_init, do_defaults_setup))
+         return NULL;
+     return (const char *)enginesdirptr;
++#elif defined(__MINGW32__)
++    return ossl_mingw_dir(1, "../lib/engines-3", ENGINESDIR);
+ #else
+     return ENGINESDIR;
+ #endif
+@@ -186,6 +260,8 @@
+     if (!RUN_ONCE(&defaults_setup_init, do_defaults_setup))
+         return NULL;
+     return (const char *)modulesdirptr;
++#elif defined(__MINGW32__)
++    return ossl_mingw_dir(2, "../lib/ossl-modules", MODULESDIR);
+ #else
+     return MODULESDIR;
+ #endif
+--- crypto/cversion.c.orig
++++ crypto/cversion.c
+@@ -105,19 +105,43 @@
+         return modulesdir;
+ #else
+     case OPENSSL_DIR:
+-#ifdef OPENSSLDIR
++#if defined(__MINGW32__)
++        {
++            static char buf[MAX_PATH + 16];
++
++            BIO_snprintf(buf, sizeof(buf), "OPENSSLDIR: \"%s\"",
++                         ossl_get_openssldir());
++            return buf;
++        }
++#elif defined(OPENSSLDIR)
+         return "OPENSSLDIR: \"" OPENSSLDIR "\"";
+ #else
+         return "OPENSSLDIR: N/A";
+ #endif
+     case OPENSSL_ENGINES_DIR:
+-#ifdef ENGINESDIR
++#if defined(__MINGW32__)
++        {
++            static char buf[MAX_PATH + 16];
++
++            BIO_snprintf(buf, sizeof(buf), "ENGINESDIR: \"%s\"",
++                         ossl_get_enginesdir());
++            return buf;
++        }
++#elif defined(ENGINESDIR)
+         return "ENGINESDIR: \"" ENGINESDIR "\"";
+ #else
+         return "ENGINESDIR: N/A";
+ #endif
+     case OPENSSL_MODULES_DIR:
+-#ifdef MODULESDIR
++#if defined(__MINGW32__)
++        {
++            static char buf[MAX_PATH + 16];
++
++            BIO_snprintf(buf, sizeof(buf), "MODULESDIR: \"%s\"",
++                         ossl_get_modulesdir());
++            return buf;
++        }
++#elif defined(MODULESDIR)
+         return "MODULESDIR: \"" MODULESDIR "\"";
+ #else
+         return "MODULESDIR: N/A";
+ #endif

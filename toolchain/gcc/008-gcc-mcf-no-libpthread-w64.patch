@@ -1,0 +1,29 @@
+mingw-w64.h is included after mingw32.h and replaces LIB_SPEC.
+Drop the pthread library there for TARGET_USING_MCFGTHREAD.
+-lmcfgthread still comes from REAL_LIBGCC_SPEC.
+
+--- a/gcc/config/i386/mingw-w64.h
++++ b/gcc/config/i386/mingw-w64.h
+@@ -65,13 +65,21 @@
+ #define ASM_SPEC "%{m32:--32} %{m64:--64}"
+ 
+ #undef LIB_SPEC
++#ifdef TARGET_USING_MCFGTHREAD
++/* -lmcfgthread comes from REAL_LIBGCC_SPEC. -pthread must not add -lpthread. */
++#define LIB_SPEC "%{pg:-lgmon} " \
++		 "%{mwindows:-lgdi32 -lcomdlg32} " \
++     "%{fvtable-verify=preinit:-lvtv -lpsapi; \
++        fvtable-verify=std:-lvtv -lpsapi} " \
++		 "-ladvapi32 -lshell32 -luser32 -lkernel32"
++#else
+ #define LIB_SPEC "%{pg:-lgmon} %{" SPEC_PTHREAD1 ":-lpthread} " \
+ 		 "%{" SPEC_PTHREAD2 ": } " \
+ 		 "%{mwindows:-lgdi32 -lcomdlg32} " \
+      "%{fvtable-verify=preinit:-lvtv -lpsapi; \
+         fvtable-verify=std:-lvtv -lpsapi} " \
+ 		 "-ladvapi32 -lshell32 -luser32 -lkernel32"
+-
++#endif
+ #undef SPEC_32
+ #undef SPEC_64
+ #if TARGET_64BIT_DEFAULT

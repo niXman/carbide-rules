@@ -1,0 +1,92 @@
+--- a/llvm/include/llvm/Demangle/DemangleConfig.h
++++ b/llvm/include/llvm/Demangle/DemangleConfig.h
+@@ -105,11 +105,16 @@
+ # if defined(LLVM_BUILD_STATIC) || !defined(LLVM_ENABLE_LLVM_EXPORT_ANNOTATIONS)
+ #  define DEMANGLE_ABI
+ # else
+-#  if defined(_WIN32) && !defined(__MINGW32__)
++#  if (defined(_WIN32) && !defined(__MINGW32__)) ||                           \
++      (defined(__MINGW32__) && !defined(__clang__))
+ #   if defined(LLVM_EXPORTS)
+ #    define DEMANGLE_ABI __declspec(dllexport)
+ #   else
+-#    define DEMANGLE_ABI __declspec(dllimport)
++#    if defined(__MINGW32__) && !defined(__clang__)
++#     define DEMANGLE_ABI
++#    else
++#     define DEMANGLE_ABI __declspec(dllimport)
++#    endif
+ #   endif
+ #  else
+ #   if __has_attribute(visibility)
+--- a/llvm/include/llvm/Support/Compiler.h
++++ b/llvm/include/llvm/Support/Compiler.h
+@@ -185,14 +185,26 @@
+ // TODO(https://github.com/llvm/llvm-project/issues/145406): eliminate need for
+ // two preprocessor definitions to gate LLVM_ABI macro definitions.
+ #if defined(LLVM_ENABLE_LLVM_EXPORT_ANNOTATIONS) && !defined(LLVM_BUILD_STATIC)
+-#if defined(_WIN32) && !defined(__MINGW32__)
++#if (defined(_WIN32) && !defined(__MINGW32__)) ||                              \
++    (defined(__MINGW32__) && !defined(__clang__))
+ #if defined(LLVM_EXPORTS)
+ #define LLVM_ABI __declspec(dllexport)
++#if defined(__MINGW32__) && !defined(__clang__)
++#define LLVM_TEMPLATE_ABI __declspec(dllexport)
++#else
+ #define LLVM_TEMPLATE_ABI
++#endif
+ #define LLVM_EXPORT_TEMPLATE __declspec(dllexport)
+ #else
++#if defined(__MINGW32__) && !defined(__clang__)
++/* GCC rejects a function body marked dllimport. The import library still
++   resolves the exported symbols. */
++#define LLVM_ABI
++#define LLVM_TEMPLATE_ABI
++#else
+ #define LLVM_ABI __declspec(dllimport)
+ #define LLVM_TEMPLATE_ABI __declspec(dllimport)
++#endif
+ #define LLVM_EXPORT_TEMPLATE
+ #endif
+ #define LLVM_ABI_EXPORT __declspec(dllexport)
+--- a/llvm/include/llvm-c/Visibility.h
++++ b/llvm/include/llvm-c/Visibility.h
+@@ -26,12 +26,17 @@
+ // two preprocessor definitions to gate LLVM_ABI macro definitions.
+ #if defined(LLVM_ENABLE_LLVM_C_EXPORT_ANNOTATIONS) &&                          \
+     !defined(LLVM_BUILD_STATIC)
+-#if defined(_WIN32) && !defined(__MINGW32__)
++#if (defined(_WIN32) && !defined(__MINGW32__)) ||                              \
++    (defined(__MINGW32__) && !defined(__clang__))
+ #if defined(LLVM_EXPORTS)
+ #define LLVM_C_ABI __declspec(dllexport)
+ #else
++#if defined(__MINGW32__) && !defined(__clang__)
++#define LLVM_C_ABI
++#else
+ #define LLVM_C_ABI __declspec(dllimport)
+ #endif
++#endif
+ #elif defined(__has_attribute) && __has_attribute(visibility)
+ #define LLVM_C_ABI __attribute__((visibility("default")))
+ #endif
+--- a/llvm/tools/llvm-shlib/CMakeLists.txt
++++ b/llvm/tools/llvm-shlib/CMakeLists.txt
+@@ -41,12 +41,11 @@
+     llvm_install_library_symlink(LLVM-${LLVM_VERSION_MAJOR}${LLVM_VERSION_SUFFIX} $<TARGET_FILE_NAME:LLVM> SHARED FULL_DEST COMPONENT LLVM)
+   endif()
+ 
+-  if (MINGW OR CYGWIN)
+-    # The LLVM DLL is supposed to export all symbols (except for ones
+-    # that are explicitly hidden). Normally, this is what happens anyway, but
+-    # if there are symbols that are marked explicitly as dllexport, we'd only
+-    # export them and nothing else. Therefore, add --export-all-symbols to
+-    # make sure we export all symbols despite potential dllexports.
++  # Clang records visibility("hidden") as an exclude, so --export-all-symbols
++  # still leaves those symbols out. One dllexport would otherwise export only
++  # itself. GCC ignores visibility on COFF, so there dllexport is the export
++  # list and this flag overflows the 16-bit PE ordinal.
++  if ((MINGW OR CYGWIN) AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+     target_link_options(LLVM PRIVATE LINKER:--export-all-symbols)
+   endif()
+ 

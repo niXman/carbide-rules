@@ -1,0 +1,13 @@
+--- a/llvm/cmake/modules/FindLibXml2.cmake
++++ b/llvm/cmake/modules/FindLibXml2.cmake
+@@ -64,6 +64,9 @@
+ unset(LIBXML2_DEFINITIONS)
++get_filename_component(libxml2_library_dir "${LIBXML2_LIBRARY}" DIRECTORY)
++get_filename_component(libxml2_library_dir "${libxml2_library_dir}" REALPATH)
+ foreach(libxml2_pc_lib_dir IN LISTS PC_LIBXML_LIBDIR PC_LIBXML_LIBRARY_DIRS)
+-  if(LIBXML2_LIBRARY MATCHES "^${libxml2_pc_lib_dir}")
++  get_filename_component(libxml2_pc_lib_dir_real "${libxml2_pc_lib_dir}" REALPATH)
++  if(libxml2_library_dir STREQUAL libxml2_pc_lib_dir_real)
+     set(LIBXML2_DEFINITIONS ${PC_LIBXML_CFLAGS_OTHER})
+     break()
+   endif()

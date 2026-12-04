@@ -1,0 +1,13 @@
+install the concatenated CA bundle.
+
+--- ca-certificates/Makefile
++++ ca-certificates/Makefile
+@@ -24,3 +24,8 @@
+ 	  $(MAKE) -C $$dir install CERTSDIR=$(DESTDIR)/$(CERTSDIR)/$$dir; \
+ 	done
+ 
++
++install-bundle:
++	$(MAKE) -C $(dir $(lastword $(MAKEFILE_LIST)))mozilla clean all
++	mkdir -p $(DESTDIR)$(prefix)/etc/ssl/certs
++	cat $(dir $(lastword $(MAKEFILE_LIST)))mozilla/*.crt > $(DESTDIR)$(prefix)/etc/ssl/certs/ca-certificates.crt

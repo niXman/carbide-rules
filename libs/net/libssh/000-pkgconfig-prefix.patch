@@ -1,0 +1,22 @@
+prefix follows the .pc file. private libs are libcrypto, zlib and the
+windows libraries the static archive imports.
+
+--- libssh-0.12.2/libssh.pc.cmake
++++ libssh-0.12.2/libssh.pc.cmake
+@@ -1,11 +1,12 @@
+-prefix=@CMAKE_INSTALL_PREFIX@
++prefix=${pcfiledir}/../..
+ exec_prefix=${prefix}
+-libdir=@CMAKE_INSTALL_FULL_LIBDIR@
+-includedir=@CMAKE_INSTALL_FULL_INCLUDEDIR@
++libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
++includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+ 
+ Name: @PROJECT_NAME@
+ Description: The SSH Library
+ Version: @PROJECT_VERSION@
+ Libs: -L${libdir} -lssh
++Libs.private: -liphlpapi -lws2_32
+ Cflags: -I${includedir}
+-Requires.private: @LIBSSH_PC_REQUIRES_PRIVATE@
++Requires.private: libcrypto zlib

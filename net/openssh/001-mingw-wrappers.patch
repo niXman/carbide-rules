@@ -1,0 +1,96 @@
+Name struct tags before they appear in a prototype. That is valid C
+for MSVC and gcc; otherwise gcc gives the prototype a distinct type.
+
+direct.h, io.h and the second signal.h are included the MinGW way
+only. The MSVC include sequence is unchanged. _SH_DENYNO lives in
+share.h on both CRTs.
+
+--- a/contrib/win32/win32compat/inc/sys/stat.h
++++ b/contrib/win32/win32compat/inc/sys/stat.h
+@@ -2,6 +2,9 @@
+ #include "..\crtheaders.h"
+ #include "types.h"
+ #include SYS_STAT_H
++#ifdef __MINGW32__
++#include <direct.h>
++#endif
+ 
+ #define _S_IFLNK  0xA000 // symbolic link
+ #define _S_IFSOCK 0xC000 // socket
+@@ -27,6 +30,8 @@
+ #define WRITE_PERMISSIONS (FILE_WRITE_DATA | FILE_APPEND_DATA | FILE_WRITE_ATTRIBUTES | FILE_WRITE_EA)
+ #define EXECUTE_PERMISSIONS (READ_PERMISSIONS | FILE_EXECUTE)
+ 
++struct w32_stat;
++
+ int w32_fstat(int fd, struct w32_stat *buf);
+ #define fstat(a,b)	w32_fstat((a), (b))
+ 
+--- a/contrib/win32/win32compat/inc/sys/select.h
++++ b/contrib/win32/win32compat/inc/sys/select.h
+@@ -26,6 +26,8 @@
+ #undef FD_SETSIZE
+ #define FD_SETSIZE MAX_FDS
+ 
++struct w32_timeval;
++
+ int w32_select(int fds, w32_fd_set * , w32_fd_set * , w32_fd_set * ,
+ 	const struct w32_timeval *);
+ #define select(a,b,c,d,e)	w32_select((a), (b), (c), (d), (e))
+--- a/contrib/win32/win32compat/inc/unistd.h
++++ b/contrib/win32/win32compat/inc/unistd.h
+@@ -8,6 +8,10 @@
+ #include "sys\types.h"
+ #include "fcntl.h"
+ #include "spawn.h"
++#ifdef __MINGW32__
++#include <direct.h>
++#include <io.h>
++#endif
+ 
+ #define STDIN_FILENO 0
+ #define STDOUT_FILENO 1
+--- a/contrib/win32/win32compat/signal.c
++++ b/contrib/win32/win32compat/signal.c
+@@ -48,7 +48,11 @@
+ #undef SIG_IGN
+ #undef SIG_ERR
+ #undef NSIG
++#ifdef __MINGW32__
++#include <signal_next.h>
++#else
+ #include <signal.h>
++#endif
+ #undef NSIG
+ #define NSIG 0
+ 
+--- a/contrib/win32/win32compat/w32log.c
++++ b/contrib/win32/win32compat/w32log.c
+@@ -29,6 +29,7 @@
+ 
+ #include <Windows.h>
+ #include <io.h>
++#include <share.h>
+ #include <fcntl.h>
+ #include <stdio.h>
+ #include "inc/sys/stat.h"
+--- a/contrib/win32/win32compat/w32fd.c
++++ b/contrib/win32/win32compat/w32fd.c
+@@ -68,9 +68,9 @@
+ /* main thread handle*/
+ HANDLE main_thread;
+ 
+-void fd_table_set(struct w32_io* pio, int index);
++static void fd_table_set(struct w32_io* pio, int index);
+ 
+-void fd_decode_state(char*);
++static void fd_decode_state(char*);
+ #define POSIX_FD_STATE "c28fc6f98a2c44abbbd89d6a3037d0d9_POSIX_FD_STATE"
+ #define POSIX_CHROOTW L"c28fc6f98a2c44abbbd89d6a3037d0d9_POSIX_CHROOT"
+ 
+--- /dev/null
++++ b/contrib/win32/win32compat/inc/signal_next.h
+@@ -0,0 +1,3 @@
++#ifdef __MINGW32__
++#include_next <signal.h>
++#endif

@@ -1,0 +1,14 @@
+--- a/git-compat-util.h
++++ b/git-compat-util.h
+@@ -420,7 +420,11 @@
+ NORETURN void die_errno(const char *err, ...) __attribute__((format (printf, 1, 2)));
+ int die_message(const char *err, ...) __attribute__((format (printf, 1, 2)));
+ int die_message_errno(const char *err, ...) __attribute__((format (printf, 1, 2)));
++#ifdef CARBIDE_STATIC_IDN2
++int error(const char *err, ...) __asm__("carbide_git_error") __attribute__((format (printf, 1, 2)));
++#else
+ int error(const char *err, ...) __attribute__((format (printf, 1, 2)));
++#endif
+ int error_errno(const char *err, ...) __attribute__((format (printf, 1, 2)));
+ void warning(const char *err, ...) __attribute__((format (printf, 1, 2)));
+ void warning_errno(const char *err, ...) __attribute__((format (printf, 1, 2)));

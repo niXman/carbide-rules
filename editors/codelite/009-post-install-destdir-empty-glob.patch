@@ -1,0 +1,32 @@
+--- a/LiteEditor/CMakeLists.txt
++++ b/LiteEditor/CMakeLists.txt
+@@ -363,18 +363,19 @@
+ set(POST_INSTALL_SCRIPT "${CMAKE_BINARY_DIR}/post_install.cmake")
+ if(MINGW)
+     message(STATUS "Generating post_install.cmake script")
+-    # on MinGW, we do not want to include PluginName.dll.a files
+-    write_file(${POST_INSTALL_SCRIPT} "file(GLOB FILES_TO_REMOVE \"${CL_INSTALL_BIN}/plugins/*.a\")")
+-    write_file(${POST_INSTALL_SCRIPT} "file(REMOVE \${FILES_TO_REMOVE})" APPEND)
++    # Posix layout: plugins under PLUGINS_DIR. Honour DESTDIR; skip empty GLOB.
++    write_file(
++        ${POST_INSTALL_SCRIPT}
++        "file(GLOB FILES_TO_REMOVE \"\$ENV{DESTDIR}${PLUGINS_DIR}/*.a\" \"\$ENV{DESTDIR}${PLUGINS_DIR}/debuggers/*.a\" \"\$ENV{DESTDIR}${CL_INSTALL_BIN}/*.dll.a\")")
++    write_file(
++        ${POST_INSTALL_SCRIPT}
++        "if(FILES_TO_REMOVE)\n  file(REMOVE \${FILES_TO_REMOVE})\nendif()"
++        APPEND)
+ 
+-    # remove test executables from ctagsd
+-    write_file(${POST_INSTALL_SCRIPT} "file(REMOVE \"${CL_INSTALL_BIN}/ctagsd-tests.exe\")" APPEND)
++    write_file(${POST_INSTALL_SCRIPT} "file(REMOVE \"\$ENV{DESTDIR}${CL_INSTALL_BIN}/ctagsd-tests.exe\")" APPEND)
++    write_file(${POST_INSTALL_SCRIPT} "file(REMOVE \"\$ENV{DESTDIR}${CL_INSTALL_BIN}/libdapcxx.dll.a\")" APPEND)
++    write_file(${POST_INSTALL_SCRIPT} "file(REMOVE \"\$ENV{DESTDIR}${CL_INSTALL_BIN}/libdatabaselayersqlite.dll.a\")" APPEND)
+ 
+-    # remove libdapcxx.dll.a & libdatabaselayersqlite.dll.a
+-    write_file(${POST_INSTALL_SCRIPT} "file(REMOVE \"${CL_INSTALL_BIN}/libdapcxx.dll.a\")" APPEND)
+-    write_file(${POST_INSTALL_SCRIPT} "file(REMOVE \"${CL_INSTALL_BIN}/libdatabaselayersqlite.dll.a\")" APPEND)
+-
+-    # include this file
+     install(SCRIPT ${POST_INSTALL_SCRIPT})
+ elseif(APPLE)
+     message(STATUS "Generating post_install.cmake script")

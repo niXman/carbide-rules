@@ -1,0 +1,88 @@
+Detect Carbide toolchain: gcc.exe next to codeblocks.exe (FHS prefix).
+Also register "GNU GCC MinGW-W64 Compiler" and prefer it as default on first start.
+
+diff -u -N -r a/src/plugins/compilergcc/compilergcc.cpp b/src/plugins/compilergcc/compilergcc.cpp
+--- a/src/plugins/compilergcc/compilergcc.cpp
++++ b/src/plugins/compilergcc/compilergcc.cpp
+@@ -438,7 +438,15 @@
+         m_pLog->AddBuildProgressBar();
+ 
+     // set default compiler for new projects
+-    CompilerFactory::SetDefaultCompiler(Manager::Get()->GetConfigManager(_T("compiler"))->Read(_T("/default_compiler"), _T("gcc")));
++    {
++        ConfigManager* cfg = Manager::Get()->GetConfigManager(_T("compiler"));
++        wxString def = _T("gcc");
++        if (cfg->Exists(_T("/default_compiler")))
++            def = cfg->Read(_T("/default_compiler"), _T("gcc"));
++        else if (CompilerFactory::GetCompiler(_T("gcc-mingw-w64")))
++            def = _T("gcc-mingw-w64");
++        CompilerFactory::SetDefaultCompiler(def);
++    }
+     LoadOptions();
+ 
+     {
+diff -u -N -r a/src/plugins/compilergcc/compilerMINGW.cpp b/src/plugins/compilergcc/compilerMINGW.cpp
+--- a/src/plugins/compilergcc/compilerMINGW.cpp
++++ b/src/plugins/compilergcc/compilerMINGW.cpp
+@@ -91,6 +91,8 @@
+             if (   wxFileExists(pathArray[i] + sep + m_Programs.C)
+                 || wxFileExists(pathArray[i] + sep + "mingw32-" + m_Programs.C) )
+             {
++                if (wxFileExists(pathArray[i] + sep + "x86_64-w64-mingw32-" + m_Programs.C))
++                    continue;
+                 if (pathArray[i].AfterLast(path_sep).IsSameAs("bin"))
+                 {
+                     m_MasterPath = pathArray[i].BeforeLast(path_sep);
+@@ -108,6 +110,14 @@
+         // Look first if MinGW was installed with Code::Blocks (new in beta6)
+         m_MasterPath = ConfigManager::GetExecutableFolder();
+ 
++        logMgr->DebugLog("Checking [C::B same dir] path='" + m_MasterPath + "'");
++        if (wxFileExists(m_MasterPath + sep + m_Programs.C))
++        {
++            m_MasterPath = m_MasterPath.BeforeLast(wxFileName::GetPathSeparator());
++            logMgr->DebugLog("Final MinGW master path='" + m_MasterPath + "', compiler='" + m_Programs.C + "'");
++            return adrDetected;
++        }
++
+         logMgr->DebugLog("Checking [C::B\\bin] master path='" + m_MasterPath + "'");
+         if (   !wxFileExists(m_MasterPath + bin_gcc)
+             && !wxFileExists(m_MasterPath + bin_mingw32gcc) )
+diff -u -N -r a/src/plugins/compilergcc/resources/compilers/compiler_gcc-mingw-w64.xml b/src/plugins/compilergcc/resources/compilers/compiler_gcc-mingw-w64.xml
+--- a/src/plugins/compilergcc/resources/compilers/compiler_gcc-mingw-w64.xml
++++ b/src/plugins/compilergcc/resources/compilers/compiler_gcc-mingw-w64.xml
+@@ -0,0 +1,19 @@
++<?xml version="1.0"?>
++<!DOCTYPE CodeBlocks_compiler>
++<CodeBlocks_compiler name="GNU GCC MinGW-W64 Compiler"
++                     id="gcc-mingw-w64"
++                     weight="3"
++                     platform="windows">
++    <Path type="master">
++        <Search macro="$(CODEBLOCKS)"
++            for="C"/>
++        <Search envVar="PATH"
++            for="C"/>
++    </Path>
++    <Path type="include">
++        <Add><master/>\include</Add>
++    </Path>
++    <Path type="lib">
++        <Add><master/>\lib</Add>
++    </Path>
++</CodeBlocks_compiler>
+diff -u -N -r a/src/plugins/compilergcc/resources/compilers/options_gcc-mingw-w64.xml b/src/plugins/compilergcc/resources/compilers/options_gcc-mingw-w64.xml
+--- a/src/plugins/compilergcc/resources/compilers/options_gcc-mingw-w64.xml
++++ b/src/plugins/compilergcc/resources/compilers/options_gcc-mingw-w64.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0"?>
++<!DOCTYPE CodeBlocks_compiler_options>
++<CodeBlocks_compiler_options extends="gcc">
++    <Program name="C"         value="gcc.exe"/>
++    <Program name="CPP"       value="g++.exe"/>
++    <Program name="LD"        value="g++.exe"/>
++    <Program name="DBGconfig" value="gdb_debugger:Default"/>
++    <Program name="LIB"       value="ar.exe"/>
++    <Program name="WINDRES"   value="windres.exe"/>
++    <Program name="MAKE"      value="make.exe"/>
++</CodeBlocks_compiler_options>

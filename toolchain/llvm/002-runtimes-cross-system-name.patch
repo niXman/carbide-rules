@@ -1,0 +1,46 @@
+--- a/llvm/cmake/modules/LLVMExternalProjectUtils.cmake
++++ b/llvm/cmake/modules/LLVMExternalProjectUtils.cmake
+@@ -85,9 +85,15 @@
+   endforeach()
+ 
+   # If CMAKE_SYSTEM_NAME is not set explicitly in the arguments passed to us,
+-  # reflect CMake's own default.
++  # use the target of this build. A cross build must not fall back to the host:
++  # the nested project is configured with COMPILER_WORKS=ON and would otherwise
++  # assume it is native.
+   if (NOT _cmake_system_name)
+-    set(_cmake_system_name "${CMAKE_HOST_SYSTEM_NAME}")
++    if(CMAKE_CROSSCOMPILING)
++      set(_cmake_system_name "${CMAKE_SYSTEM_NAME}")
++    else()
++      set(_cmake_system_name "${CMAKE_HOST_SYSTEM_NAME}")
++    endif()
+   endif()
+ 
+   if(NOT ARG_TARGET_TRIPLE)
+@@ -335,7 +341,24 @@
+                       -DCMAKE_OBJCOPY=${CMAKE_OBJCOPY}
+                       -DCMAKE_OBJDUMP=${CMAKE_OBJDUMP}
+                       -DCMAKE_STRIP=${CMAKE_STRIP}
+-                      -DCMAKE_READELF=${CMAKE_READELF})
++                      -DCMAKE_READELF=${CMAKE_READELF}
++                      -DCMAKE_SYSTEM_NAME=${CMAKE_SYSTEM_NAME}
++                      -DCMAKE_SYSTEM_PROCESSOR=${CMAKE_SYSTEM_PROCESSOR})
++    if(CMAKE_RC_COMPILER)
++      list(APPEND compiler_args -DCMAKE_RC_COMPILER=${CMAKE_RC_COMPILER})
++    endif()
++    if(CMAKE_FIND_ROOT_PATH)
++      list(APPEND compiler_args "-DCMAKE_FIND_ROOT_PATH=${CMAKE_FIND_ROOT_PATH}")
++    endif()
++    foreach(mode IN ITEMS PROGRAM PACKAGE LIBRARY INCLUDE)
++      if(CMAKE_FIND_ROOT_PATH_MODE_${mode})
++        list(APPEND compiler_args
++             -DCMAKE_FIND_ROOT_PATH_MODE_${mode}=${CMAKE_FIND_ROOT_PATH_MODE_${mode}})
++      endif()
++    endforeach()
++    if(CMAKE_PREFIX_PATH)
++      list(APPEND compiler_args "-DCMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}")
++    endif()
+     set(llvm_config_path ${LLVM_CONFIG_PATH})
+ 
+     if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")

@@ -1,0 +1,14 @@
+diff -ruN /tmp/clang-dtlto/a/llvm/include/llvm/DTLTO/DTLTO.h /tmp/clang-dtlto/b/llvm/include/llvm/DTLTO/DTLTO.h
+--- a/llvm/include/llvm/DTLTO/DTLTO.h	2026-11-17 18:39:02.854471958 +0200
++++ b/llvm/include/llvm/DTLTO/DTLTO.h	2026-11-17 18:39:02.878472220 +0200
+@@ -367,8 +367,8 @@
+   // There can be many temporary files to remove. Performing deletion in the
+   // background can save a few seconds on Windows hosts.
+   struct BackgroundDeletion : DefaultThreadPool {
+-    BackgroundDeletion();
+-    ~BackgroundDeletion();
++    LLVM_ABI BackgroundDeletion();
++    LLVM_ABI ~BackgroundDeletion();
+ 
+     void removeFiles(std::vector<std::string> &&Files, const Config &Conf);
+     void waitForTasks();

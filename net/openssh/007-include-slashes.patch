@@ -1,0 +1,576 @@
+Use '/' in #include paths.
+
+cl.exe accepts both separators. A MinGW cross compiler keeps a
+backslash as a character of the file name, so "..\crtheaders.h"
+does not name the header one directory above the current file.
+
+--- a/contrib/win32/win32compat/Debug.h
++++ b/contrib/win32/win32compat/Debug.h
+@@ -3,8 +3,8 @@
+ #define __attribute__(A)
+ #endif
+ 
+-#include "..\..\..\log.h"
+-#include "..\..\..\ssherr.h"
++#include "../../../log.h"
++#include "../../../ssherr.h"
+ /* Enable the following for verbose logging */
+ #if (0)
+ #define debug4 debug2
+--- a/contrib/win32/win32compat/fileio.c
++++ b/contrib/win32/win32compat/fileio.c
+@@ -40,9 +40,9 @@
+ #include <direct.h>
+ 
+ #include "w32fd.h"
+-#include "inc\utf.h"
+-#include "inc\fcntl.h"
+-#include "inc\pwd.h"
++#include "inc/utf.h"
++#include "inc/fcntl.h"
++#include "inc/pwd.h"
+ #include "misc_internal.h"
+ #include "debug.h"
+ #include <Sddl.h>
+--- a/contrib/win32/win32compat/gss-sspi.c
++++ b/contrib/win32/win32compat/gss-sspi.c
+@@ -28,10 +28,10 @@
+ #include <stdio.h>
+ #include <time.h>
+ 
+-#include "inc\utf.h"
+-#include "inc\pwd.h"
++#include "inc/utf.h"
++#include "inc/pwd.h"
+ #include "debug.h"
+-#include "inc\gssapi.h"
++#include "inc/gssapi.h"
+ 
+  /*
+   * This file provides the GSSAPI interface to support Kerberos SSPI within
+@@ -47,9 +47,9 @@
+  * Include the definitions necessary to implement some of the interface
+  * structure that are required for gss-serv.c to perform Kerberos operations.
+  */
+-#include "..\..\..\config.h"
++#include "../../../config.h"
+ #undef HAVE_GSSAPI_H
+-#include "..\..\..\ssh-gss.h"
++#include "../../../ssh-gss.h"
+ 
+ /*
+  * This will be initialized to a function table that contains pointers to 
+--- a/contrib/win32/win32compat/inc/dirent.h
++++ b/contrib/win32/win32compat/inc/dirent.h
+@@ -10,7 +10,7 @@
+ #include <direct.h>
+ #include <io.h>
+ #include <fcntl.h>
+-#include "..\misc_internal.h"
++#include "../misc_internal.h"
+ 
+ struct dirent {
+ 	int            d_ino;       /* Inode number */
+--- a/contrib/win32/win32compat/inc/poll.h
++++ b/contrib/win32/win32compat/inc/poll.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+-#include "sys\types.h"
+-#include "sys\socket.h"
++#include "sys/types.h"
++#include "sys/socket.h"
+ 
+ /* created to #def out decarations in open-bsd.h (that are defined in winsock2.h) */
+ 
+--- a/contrib/win32/win32compat/inc/pwd.h
++++ b/contrib/win32/win32compat/inc/pwd.h
+@@ -10,7 +10,7 @@
+ #ifndef COMPAT_PWD_H
+ #define COMPAT_PWD_H 1
+ 
+-#include "sys\types.h"
++#include "sys/types.h"
+ 
+ struct passwd {
+ 	char	*pw_name;	/* user's login name */
+--- a/contrib/win32/win32compat/inc/spawn.h
++++ b/contrib/win32/win32compat/inc/spawn.h
+@@ -4,7 +4,7 @@
+ * Declarations of POSIX spawn family of functions
+ */
+ #pragma once
+-#include "sys\types.h"
++#include "sys/types.h"
+ 
+ #define POSIX_SPAWN_RESETIDS			0x1
+ #define POSIX_SPAWN_SETPGROUP			0x2
+--- a/contrib/win32/win32compat/inc/sys/stat.h
++++ b/contrib/win32/win32compat/inc/sys/stat.h
+@@ -1,5 +1,5 @@
+ #pragma once
+-#include "..\crtheaders.h"
++#include "../crtheaders.h"
+ #include "types.h"
+ #include SYS_STAT_H
+ #ifdef __MINGW32__
+--- a/contrib/win32/win32compat/inc/sys/time.h
++++ b/contrib/win32/win32compat/inc/sys/time.h
+@@ -1,5 +1,5 @@
+ #pragma once
+-#include <sys\utime.h>
++#include <sys/utime.h>
+ 
+ #define utimbuf _utimbuf
+ #define utimes w32_utimes
+--- a/contrib/win32/win32compat/inc/sys/types.h
++++ b/contrib/win32/win32compat/inc/sys/types.h
+@@ -1,5 +1,5 @@
+ #define __STDC__ 1
+-#include "..\crtheaders.h"
++#include "../crtheaders.h"
+ #include SYS_TYPES_H
+ 
+ #if !defined(__MINGW32__) || !defined(_DEV_T_DEFINED)
+--- a/contrib/win32/win32compat/inc/unistd.h
++++ b/contrib/win32/win32compat/inc/unistd.h
+@@ -5,7 +5,7 @@
+ */
+ #pragma once
+ #include <stddef.h>
+-#include "sys\types.h"
++#include "sys/types.h"
+ #include "fcntl.h"
+ #include "spawn.h"
+ #ifdef __MINGW32__
+--- a/contrib/win32/win32compat/misc.c
++++ b/contrib/win32/win32compat/misc.c
+@@ -45,22 +45,22 @@
+ #include <ntstatus.h>
+ #include <malloc.h>
+ 
+-#include "inc\unistd.h"
+-#include "inc\sys\stat.h"
+-#include "inc\sys\statvfs.h"
+-#include "inc\sys\time.h"
++#include "inc/unistd.h"
++#include "inc/sys/stat.h"
++#include "inc/sys/statvfs.h"
++#include "inc/sys/time.h"
+ #include "misc_internal.h"
+-#include "inc\dlfcn.h"
+-#include "inc\dirent.h"
+-#include "inc\sys\types.h"
+-#include "inc\sys\ioctl.h"
+-#include "inc\fcntl.h"
+-#include "inc\utf.h"
++#include "inc/dlfcn.h"
++#include "inc/dirent.h"
++#include "inc/sys/types.h"
++#include "inc/sys/ioctl.h"
++#include "inc/fcntl.h"
++#include "inc/utf.h"
+ #include "debug.h"
+ #include "w32fd.h"
+-#include "inc\string.h"
+-#include "inc\time.h"
+-#include "..\..\..\sshfileperm.h"
++#include "inc/string.h"
++#include "inc/time.h"
++#include "../../../sshfileperm.h"
+ 
+ #include <wchar.h>
+ 
+--- a/contrib/win32/win32compat/no-ops.c
++++ b/contrib/win32/win32compat/no-ops.c
+@@ -28,7 +28,7 @@
+ * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+ 
+-#include "inc\sys\types.h"
++#include "inc/sys/types.h"
+ 
+ /* uuidswap.c defs */
+ void
+--- a/contrib/win32/win32compat/pwd.c
++++ b/contrib/win32/win32compat/pwd.c
+@@ -41,9 +41,9 @@
+ #define SECURITY_WIN32
+ #include <security.h>
+ 
+-#include "inc\pwd.h"
+-#include "inc\grp.h"
+-#include "inc\utf.h"
++#include "inc/pwd.h"
++#include "inc/grp.h"
++#include "inc/utf.h"
+ #include "misc_internal.h"
+ #include "debug.h"
+ 
+--- a/contrib/win32/win32compat/shell-host.c
++++ b/contrib/win32/win32compat/shell-host.c
+@@ -40,7 +40,7 @@
+ #include <Sddl.h>
+ #include <process.h>
+ #include "misc_internal.h"
+-#include "inc\utf.h"
++#include "inc/utf.h"
+ 
+ #define MAX_CONSOLE_COLUMNS 9999
+ #define MAX_CONSOLE_ROWS 9999
+--- a/contrib/win32/win32compat/signal.c
++++ b/contrib/win32/win32compat/signal.c
+@@ -34,7 +34,7 @@
+ #include "debug.h"
+ 
+ /* Apply caution while changing this order of inclusion of below 2 signal.h headers */
+-#include "inc\signal.h"
++#include "inc/signal.h"
+ #undef signal
+ #undef raise
+ #undef SIGINT
+--- a/contrib/win32/win32compat/signal_sigalrm.c
++++ b/contrib/win32/win32compat/signal_sigalrm.c
+@@ -29,8 +29,8 @@
+ */
+ 
+ #include "signal_internal.h"
+-#include "inc\sys\time.h"
+-#include "inc\signal.h"
++#include "inc/sys/time.h"
++#include "inc/signal.h"
+ #include "debug.h"
+ 
+ struct _timer_info timer_info;
+--- a/contrib/win32/win32compat/signal_sigchld.c
++++ b/contrib/win32/win32compat/signal_sigchld.c
+@@ -29,9 +29,9 @@
+ */
+ 
+ #include "signal_internal.h"
+-#include "inc\sys\wait.h"
++#include "inc/sys/wait.h"
+ #include "debug.h"
+-#include "inc\signal.h"
++#include "inc/signal.h"
+ 
+ struct _children children;
+ 
+--- a/contrib/win32/win32compat/socketio.c
++++ b/contrib/win32/win32compat/socketio.c
+@@ -35,7 +35,7 @@
+ #include <VersionHelpers.h>
+ #include <stddef.h>
+ #include "w32fd.h"
+-#include "inc\utf.h"
++#include "inc/utf.h"
+ #include "misc_internal.h"
+ #include "debug.h"
+ 
+--- a/contrib/win32/win32compat/spawn.c
++++ b/contrib/win32/win32compat/spawn.c
+@@ -4,8 +4,8 @@
+ * Implementation of POSIX spawn family of functions
+ */
+ #include <Windows.h>
+-#include "inc\spawn.h"
+-#include "inc\unistd.h"
++#include "inc/spawn.h"
++#include "inc/unistd.h"
+ 
+ int
+ posix_spawn_file_actions_init(posix_spawn_file_actions_t *file_actions)
+--- a/contrib/win32/win32compat/spawn-ext.c
++++ b/contrib/win32/win32compat/spawn-ext.c
+@@ -1,7 +1,7 @@
+ #include <Windows.h>
+ #include "misc_internal.h"
+ #include "signal_internal.h"
+-#include "inc\unistd.h"
++#include "inc/unistd.h"
+ #include "debug.h"
+ 
+ int posix_spawn_internal(pid_t *pidp, const char *path, const posix_spawn_file_actions_t *file_actions, const posix_spawnattr_t *attrp, char *const argv[], char *const envp[], HANDLE user_token, BOOLEAN prepend_module_path, BOOLEAN load_user_env);
+--- a/contrib/win32/win32compat/ssh-agent/agent.c
++++ b/contrib/win32/win32compat/ssh-agent/agent.c
+@@ -32,7 +32,7 @@
+ #include "agent.h"
+ #include <sddl.h>
+ #include <UserEnv.h>
+-#include "..\misc_internal.h"
++#include "../misc_internal.h"
+ #include <pwd.h>
+ #include "xmalloc.h"
+ 
+--- a/contrib/win32/win32compat/ssh-agent/agent-main.c
++++ b/contrib/win32/win32compat/ssh-agent/agent-main.c
+@@ -31,8 +31,8 @@
+  */
+ 
+ #include "agent.h"
+-#include "..\misc_internal.h"
+-#include "..\Debug.h"
++#include "../misc_internal.h"
++#include "../Debug.h"
+ #include <wchar.h>
+ 
+ #pragma warning(push, 3)
+--- a/contrib/win32/win32compat/termio.c
++++ b/contrib/win32/win32compat/termio.c
+@@ -43,7 +43,7 @@
+ #include <process.h>
+ #include "w32fd.h"
+ #include "tncon.h"
+-#include "inc\utf.h"
++#include "inc/utf.h"
+ #include "debug.h"
+ #include "tnnet.h"
+ #include "misc_internal.h"
+--- a/contrib/win32/win32compat/tnnet.c
++++ b/contrib/win32/win32compat/tnnet.c
+@@ -34,8 +34,8 @@
+ #include <ctype.h>
+ #include <string.h>
+ #include <windows.h>
+-#include "inc\utf.h"
+-#include "inc\string.h"
++#include "inc/utf.h"
++#include "inc/string.h"
+ #include "console.h"
+ #include "misc_internal.h"
+ 
+--- a/contrib/win32/win32compat/utf.c
++++ b/contrib/win32/win32compat/utf.c
+@@ -29,7 +29,7 @@
+ */
+ 
+ #include <Windows.h>
+-#include "inc\utf.h"
++#include "inc/utf.h"
+ #include "Debug.h"
+ 
+ /*on error returns NULL and sets errno*/
+--- a/contrib/win32/win32compat/w32fd.c
++++ b/contrib/win32/win32compat/w32fd.c
+@@ -29,18 +29,18 @@
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+ * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+-#include "inc\sys\socket.h"
+-#include "inc\sys\select.h"
+-#include "inc\sys\uio.h"
+-#include "inc\sys\time.h"
+-#include "inc\sys\types.h"
+-#include "inc\sys\stat.h"
+-#include "inc\unistd.h"
+-#include "inc\fcntl.h"
+-#include "inc\spawn.h"
+-#include "inc\sys\un.h"
+-#include "inc\utf.h"
+-#include "inc\stdio.h"
++#include "inc/sys/socket.h"
++#include "inc/sys/select.h"
++#include "inc/sys/uio.h"
++#include "inc/sys/time.h"
++#include "inc/sys/types.h"
++#include "inc/sys/stat.h"
++#include "inc/unistd.h"
++#include "inc/fcntl.h"
++#include "inc/spawn.h"
++#include "inc/sys/un.h"
++#include "inc/utf.h"
++#include "inc/stdio.h"
+ 
+ #include "w32fd.h"
+ #include "signal_internal.h"
+@@ -51,7 +51,7 @@
+ #include <direct.h>
+ #include <winioctl.h>
+ #include "Shlwapi.h"
+-#include <sys\utime.h>
++#include <sys/utime.h>
+ #include "misc_internal.h"
+ #include "debug.h"
+ #include "userenv.h"
+--- a/contrib/win32/win32compat/w32fd.h
++++ b/contrib/win32/win32compat/w32fd.h
+@@ -34,7 +34,7 @@
+ 
+ #include <Windows.h>
+ #include <stdio.h>
+-#include "inc\sys\types.h"
++#include "inc/sys/types.h"
+ 
+ enum w32_io_type {
+ 	UNKNOWN_FD = 0,
+--- a/contrib/win32/win32compat/w32log.c
++++ b/contrib/win32/win32compat/w32log.c
+@@ -34,9 +34,9 @@
+ #include <stdio.h>
+ #include "inc/sys/stat.h"
+ 
+-#include "inc\syslog.h"
++#include "inc/syslog.h"
+ #include "misc_internal.h"
+-#include "inc\utf.h"
++#include "inc/utf.h"
+ #include "openssh-events.h"
+ 
+ #define MSGBUFSIZ 1024
+--- a/contrib/win32/win32compat/w32-sshfileperm.c
++++ b/contrib/win32/win32compat/w32-sshfileperm.c
+@@ -36,7 +36,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ 
+-#include "inc\pwd.h"
++#include "inc/pwd.h"
+ #include "sshfileperm.h"
+ #include "debug.h"
+ #include "misc_internal.h"
+--- a/contrib/win32/win32compat/win32_dirent.c
++++ b/contrib/win32/win32compat/win32_dirent.c
+@@ -33,9 +33,9 @@
+ #include <ctype.h>
+ #include <string.h>
+ 
+-#include "inc\utf.h"
+-#include "inc\dirent.h"
+-#include "inc\libgen.h"
++#include "inc/utf.h"
++#include "inc/dirent.h"
++#include "inc/libgen.h"
+ #include "misc_internal.h"
+ 
+ struct DIR_ {
+--- a/contrib/win32/win32compat/win32_groupaccess.c
++++ b/contrib/win32/win32compat/win32_groupaccess.c
+@@ -45,10 +45,10 @@
+ 
+ #define __attribute__(a)
+ #include "inc/sys/types.h"
+-#include "..\..\..\xmalloc.h"
+-#include "..\..\..\groupaccess.h"
+-#include "..\..\..\match.h"
+-#include "..\..\..\log.h"
++#include "../../../xmalloc.h"
++#include "../../../groupaccess.h"
++#include "../../../match.h"
++#include "../../../log.h"
+ 
+ #include "misc_internal.h"
+ 
+--- a/contrib/win32/win32compat/win32_pty.c
++++ b/contrib/win32/win32compat/win32_pty.c
+@@ -30,8 +30,8 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include "Debug.h"
+-#include "inc\fcntl.h"
+-#include "inc\utf.h"
++#include "inc/fcntl.h"
++#include "inc/utf.h"
+ #include "misc_internal.h"
+ #include "signal_internal.h"
+ 
+--- a/contrib/win32/win32compat/win32_sshpty.c
++++ b/contrib/win32/win32compat/win32_sshpty.c
+@@ -5,8 +5,8 @@
+ 
+ 
+ #include <Windows.h>
+-#include "..\..\..\sshpty.h"
+-#include "inc\unistd.h"
++#include "../../../sshpty.h"
++#include "inc/unistd.h"
+ #include "misc_internal.h"
+ 
+ /* 
+--- a/contrib/win32/win32compat/win32_sshtty.c
++++ b/contrib/win32/win32compat/win32_sshtty.c
+@@ -3,7 +3,7 @@
+  */
+ 
+ #include <Windows.h>
+-#include "..\..\..\sshpty.h"
++#include "../../../sshpty.h"
+ static struct termios _saved_tio;
+ static int _in_raw_mode = 0;
+ 
+--- a/contrib/win32/win32compat/win32_usertoken_utils.c
++++ b/contrib/win32/win32compat/win32_usertoken_utils.c
+@@ -42,7 +42,7 @@
+ #include <LM.h>
+ #include <security.h>
+ 
+-#include "inc\utf.h"
++#include "inc/utf.h"
+ #include "w32api_proxies.h"
+ #include <Ntsecapi.h>
+ #include <Strsafe.h>
+@@ -51,7 +51,7 @@
+ #include "misc_internal.h"
+ #include "lsa_missingdefs.h"
+ #include "Debug.h"
+-#include "inc\pwd.h"
++#include "inc/pwd.h"
+ 
+ #pragma warning(push, 3)
+ HANDLE password_auth_token = NULL;
+--- a/contrib/win32/win32compat/wmain_common.c
++++ b/contrib/win32/win32compat/wmain_common.c
+@@ -31,7 +31,7 @@
+ */
+ 
+ #include <Windows.h>
+-#include "inc\utf.h"
++#include "inc/utf.h"
+ #include "misc_internal.h"
+ #include "Debug.h"
+ 
+--- a/contrib/win32/win32compat/wmain_sshd-auth.c
++++ b/contrib/win32/win32compat/wmain_sshd-auth.c
+@@ -38,7 +38,7 @@
+ #include <sddl.h>
+ #include <stdio.h>
+ 
+-#include "inc\utf.h"
++#include "inc/utf.h"
+ #include "misc_internal.h"
+ #include "Debug.h"
+ 
+--- a/contrib/win32/win32compat/wmain_sshd.c
++++ b/contrib/win32/win32compat/wmain_sshd.c
+@@ -38,7 +38,7 @@
+ #include <sddl.h>
+ #include <stdio.h>
+ 
+-#include "inc\utf.h"
++#include "inc/utf.h"
+ #include "misc_internal.h"
+ #include "Debug.h"
+ 
+--- a/contrib/win32/win32compat/wmain_sshd-session.c
++++ b/contrib/win32/win32compat/wmain_sshd-session.c
+@@ -38,7 +38,7 @@
+ #include <sddl.h>
+ #include <stdio.h>
+ 
+-#include "inc\utf.h"
++#include "inc/utf.h"
+ #include "misc_internal.h"
+ #include "Debug.h"
+ 
+--- a/regress/unittests/win32compat/tests.c
++++ b/regress/unittests/win32compat/tests.c
+@@ -6,8 +6,8 @@
+ #include "includes.h"
+ #include <inc/dirent.h>
+ #include <fcntl.h>
+-#include <sys\types.h>
+-#include <sys\stat.h>
++#include <sys/types.h>
++#include <sys/stat.h>
+ 
+ #include "../test_helper/test_helper.h"
+ #include "tests.h"

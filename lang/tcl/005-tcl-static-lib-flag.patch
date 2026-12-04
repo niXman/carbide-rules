@@ -1,0 +1,13 @@
+Keep -ltclN for static builds so tcl.pc Libs stays a proper linker flag.
+
+--- a/win/configure.in
++++ b/win/configure.in
+@@ -332,7 +332,7 @@
+ eval "TCL_STUB_LIB_PATH=\"${libdir}/${TCL_STUB_LIB_FILE}\""
+ 
+ if test ${SHARED_BUILD} = 0 -o "$GCC" != "yes" ; then
+- eval "TCL_LIB_FLAG=\"${LIBPREFIX}tcl${VER}${LIBSUFFIX}\""
++ eval "TCL_LIB_FLAG=\"-ltcl${VER}${LIBFLAGSUFFIX}\""
+  eval "TCL_LIB_FILE=\"${LIBPREFIX}tcl${VER}${LIBSUFFIX}\""
+ else
+  eval "TCL_LIB_FLAG=\"-ltcl${VER}${FLAGSUFFIX}\""

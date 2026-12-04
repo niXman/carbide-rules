@@ -1,0 +1,20 @@
+--- a/submodules/assistant/assistant/CMakeLists.txt
++++ b/submodules/assistant/assistant/CMakeLists.txt
+@@ -36,7 +36,7 @@
+   target_compile_options(assistantlib PUBLIC -DCPPHTTPLIB_OPENSSL_SUPPORT=1)
+   target_link_libraries(assistantlib PUBLIC OpenSSL::SSL OpenSSL::Crypto)
+   if (WIN32)
+-    target_link_libraries(assistantlib PUBLIC Crypt32)
++    target_link_libraries(assistantlib PUBLIC crypt32)
+   endif ()
+ endif ()
+ 
+@@ -45,7 +45,7 @@
+ endif ()
+ 
+ if (WIN32)
+-  target_link_libraries(assistantlib PUBLIC Ws2_32)
++  target_link_libraries(assistantlib PUBLIC ws2_32)
+ endif ()
+ 
+ if (CMAKE_CXX_COMPILER_ID

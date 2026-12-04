@@ -1,0 +1,991 @@
+diff -ruN a/libgomp/config/mcf/pthread.h b/libgomp/config/mcf/pthread.h
+--- a/libgomp/config/mcf/pthread.h	1970-01-01 03:00:00.000000000 +0300
++++ b/libgomp/config/mcf/pthread.h	2026-06-12 11:13:28.729234359 +0300
+@@ -0,0 +1,629 @@
++#ifndef _PTHREAD_H
++#define _PTHREAD_H 1
++
++#include <errno.h>
++#include <stddef.h>
++#include <stdint.h>
++#include <time.h>
++
++#ifndef clockid_t
++typedef int clockid_t;
++#endif
++#ifndef CLOCK_REALTIME
++#define CLOCK_REALTIME 0
++#endif
++#ifndef CLOCK_MONOTONIC
++#define CLOCK_MONOTONIC 1
++#endif
++
++#include <mcfgthread/fwd.h>
++#include <mcfgthread/thread.h>
++#include <mcfgthread/tls.h>
++#include <mcfgthread/once.h>
++#include <mcfgthread/mutex.h>
++#include <mcfgthread/shared_mutex.h>
++#include <mcfgthread/cond.h>
++#include <mcfgthread/gthr_aux.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++/* Basic POSIX-like constants. */
++#define PTHREAD_CREATE_JOINABLE 0
++#define PTHREAD_CREATE_DETACHED 1
++
++#define PTHREAD_MUTEX_NORMAL 0
++#define PTHREAD_MUTEX_RECURSIVE 1
++#define PTHREAD_MUTEX_ERRORCHECK 2
++#define PTHREAD_MUTEX_DEFAULT PTHREAD_MUTEX_NORMAL
++
++#define PTHREAD_RWLOCK_PREFER_READER_NP 0
++#define PTHREAD_RWLOCK_PREFER_WRITER_NP 1
++#define PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP 2
++#define PTHREAD_RWLOCK_DEFAULT_NP PTHREAD_RWLOCK_PREFER_READER_NP
++
++#define PTHREAD_PROCESS_PRIVATE 0
++#define PTHREAD_PROCESS_SHARED 1
++
++#define PTHREAD_BARRIER_SERIAL_THREAD (-1)
++
++typedef _MCF_thread* pthread_t;
++typedef _MCF_once pthread_once_t;
++typedef _MCF_tls_key* pthread_key_t;
++typedef _MCF_cond pthread_cond_t;
++typedef _MCF_shared_mutex pthread_rwlock_t;
++
++typedef struct mcfpthread_attr {
++  int detachstate;
++  size_t stacksize;
++} pthread_attr_t;
++
++typedef struct mcfpthread_mutexattr {
++  int type;
++} pthread_mutexattr_t;
++
++typedef struct mcfpthread_rwlockattr {
++  int kind_np;
++} pthread_rwlockattr_t;
++
++typedef struct mcfpthread_condattr {
++  clockid_t clock_id;
++} pthread_condattr_t;
++
++typedef struct mcfpthread_barrierattr {
++  int unused;
++} pthread_barrierattr_t;
++
++typedef struct mcfpthread_mutex {
++  int type;
++  union {
++    _MCF_mutex plain;
++    __MCF_gthr_rc_mutex recursive;
++  } u;
++} pthread_mutex_t;
++
++typedef struct mcfpthread_spinlock {
++  _MCF_mutex mtx;
++} pthread_spinlock_t;
++
++typedef struct mcfpthread_barrier {
++  _MCF_mutex mtx;
++  _MCF_cond cnd;
++  unsigned trip_count;
++  unsigned waiting;
++  unsigned generation;
++} pthread_barrier_t;
++
++#define PTHREAD_ONCE_INIT { 0 }
++#define PTHREAD_COND_INITIALIZER { 0 }
++#define PTHREAD_RWLOCK_INITIALIZER { 0 }
++#define PTHREAD_MUTEX_INITIALIZER { PTHREAD_MUTEX_NORMAL, { .plain = { 0 } } }
++
++static inline int64_t mcfpthread_abs_timeout_ms(const struct timespec* abstime) {
++  if(!abstime) {
++    return 0;
++  }
++  return __MCF_gthr_timeout_from_timespec((const __MCF_timespec*)abstime);
++}
++
++/* Thread attributes */
++static inline int pthread_attr_init(pthread_attr_t* attr) {
++  if(!attr) return EINVAL;
++  attr->detachstate = PTHREAD_CREATE_JOINABLE;
++  attr->stacksize = 0;
++  return 0;
++}
++
++static inline int pthread_attr_destroy(pthread_attr_t* attr) {
++  if(!attr) return EINVAL;
++  return 0;
++}
++
++static inline int pthread_attr_getdetachstate(const pthread_attr_t* attr, int* detachstate) {
++  if(!attr || !detachstate) return EINVAL;
++  *detachstate = attr->detachstate;
++  return 0;
++}
++
++static inline int pthread_attr_setdetachstate(pthread_attr_t* attr, int detachstate) {
++  if(!attr) return EINVAL;
++  if((detachstate != PTHREAD_CREATE_JOINABLE) && (detachstate != PTHREAD_CREATE_DETACHED)) {
++    return EINVAL;
++  }
++  attr->detachstate = detachstate;
++  return 0;
++}
++
++static inline int
++pthread_attr_setstacksize (pthread_attr_t *attr, size_t stacksize)
++{
++  if ( !attr )
++    return EINVAL;
++  attr->stacksize = stacksize;
++  return 0;
++}
++
++static inline int
++pthread_attr_getstacksize (const pthread_attr_t *attr, size_t *stacksize)
++{
++  if ( !attr || !stacksize )
++    return EINVAL;
++  *stacksize = attr->stacksize;
++  return 0;
++}
++
++/* Thread lifecycle */
++static inline int pthread_create(
++    pthread_t* newthread,
++    const pthread_attr_t* attr,
++    void* (*start_routine)(void*),
++    void* arg) {
++  _MCF_thread* th;
++  if(!newthread || !start_routine) return EINVAL;
++
++  th = __MCF_gthr_thread_create_v3((__MCF_gthr_thread_procedure*)start_routine, arg);
++  if(!th) return EAGAIN;
++
++  if(attr && attr->detachstate == PTHREAD_CREATE_DETACHED) {
++    /* Caller does not own a join reference for detached threads. */
++    _MCF_thread_drop_ref(th);
++  }
++
++  *newthread = th;
++  return 0;
++}
++
++static inline void pthread_exit(void* retval) {
++  __MCF_gthr_thread_exit_v3(retval);
++}
++
++static inline int pthread_join(pthread_t th, void** thread_return) {
++  if(!th) return EINVAL;
++  __MCF_gthr_thread_join_v3(th, thread_return);
++  return 0;
++}
++
++static inline int pthread_tryjoin_np(pthread_t th, void** thread_return) {
++  int64_t timeout = 0;
++  int rc;
++  if(!th) return EINVAL;
++
++  rc = _MCF_thread_wait(th, &timeout);
++  if(rc != 0) return EBUSY;
++  __MCF_gthr_thread_join_v3(th, thread_return);
++  return 0;
++}
++
++static inline int pthread_timedjoin_np(
++    pthread_t th,
++    void** thread_return,
++    const struct timespec* abstime) {
++  int64_t timeout;
++  int rc;
++  if(!th || !abstime) return EINVAL;
++
++  timeout = mcfpthread_abs_timeout_ms(abstime);
++  rc = _MCF_thread_wait(th, &timeout);
++  if(rc != 0) return ETIMEDOUT;
++  __MCF_gthr_thread_join_v3(th, thread_return);
++  return 0;
++}
++
++static inline int pthread_detach(pthread_t th) {
++  if(!th) return EINVAL;
++  _MCF_thread_drop_ref(th);
++  return 0;
++}
++
++static inline pthread_t pthread_self(void) {
++  return _MCF_thread_self();
++}
++
++static inline int pthread_equal(pthread_t t1, pthread_t t2) {
++  return t1 == t2;
++}
++
++static inline int pthread_yield(void) {
++  _MCF_yield();
++  return 0;
++}
++
++/* Once */
++static inline int pthread_once(pthread_once_t* once_control, void (*init_routine)(void)) {
++  int rc;
++  if(!once_control || !init_routine) return EINVAL;
++  rc = _MCF_once_wait(once_control, NULL);
++  if(rc == 0) return 0;
++  if(rc < 0) return ETIMEDOUT;
++  init_routine();
++  _MCF_once_release(once_control);
++  return 0;
++}
++
++/* TLS */
++static inline int pthread_key_create(pthread_key_t* key, void (*destr_function)(void*)) {
++  _MCF_tls_key* k;
++  if(!key) return EINVAL;
++  k = _MCF_tls_key_new((_MCF_tls_dtor*)destr_function);
++  if(!k) return ENOMEM;
++  *key = k;
++  return 0;
++}
++
++static inline int pthread_key_delete(pthread_key_t key) {
++  if(!key) return EINVAL;
++  _MCF_tls_key_delete(key);
++  return 0;
++}
++
++static inline void* pthread_getspecific(pthread_key_t key) {
++  return _MCF_tls_get(key);
++}
++
++static inline int pthread_setspecific(pthread_key_t key, const void* pointer) {
++  if(!key) return EINVAL;
++  return (_MCF_tls_set(key, pointer) == 0) ? 0 : EINVAL;
++}
++
++/* Mutex attributes */
++static inline int pthread_mutexattr_init(pthread_mutexattr_t* attr) {
++  if(!attr) return EINVAL;
++  attr->type = PTHREAD_MUTEX_DEFAULT;
++  return 0;
++}
++
++static inline int pthread_mutexattr_destroy(pthread_mutexattr_t* attr) {
++  if(!attr) return EINVAL;
++  return 0;
++}
++
++static inline int pthread_mutexattr_gettype(const pthread_mutexattr_t* attr, int* kind) {
++  if(!attr || !kind) return EINVAL;
++  *kind = attr->type;
++  return 0;
++}
++
++static inline int pthread_mutexattr_settype(pthread_mutexattr_t* attr, int kind) {
++  if(!attr) return EINVAL;
++  if((kind != PTHREAD_MUTEX_NORMAL) &&
++     (kind != PTHREAD_MUTEX_RECURSIVE) &&
++     (kind != PTHREAD_MUTEX_ERRORCHECK) &&
++     (kind != PTHREAD_MUTEX_DEFAULT)) {
++    return EINVAL;
++  }
++  attr->type = kind;
++  return 0;
++}
++
++/* Mutex */
++static inline int pthread_mutex_init(pthread_mutex_t* mutex, const pthread_mutexattr_t* mutexattr) {
++  int type = mutexattr ? mutexattr->type : PTHREAD_MUTEX_DEFAULT;
++  if(!mutex) return EINVAL;
++  mutex->type = type;
++  if(type == PTHREAD_MUTEX_RECURSIVE) {
++    __MCF_gthr_rc_mutex_init(&mutex->u.recursive);
++  } else {
++    _MCF_mutex_init(&mutex->u.plain);
++  }
++  return 0;
++}
++
++static inline int pthread_mutex_destroy(pthread_mutex_t* mutex) {
++  if(!mutex) return EINVAL;
++  return 0;
++}
++
++static inline int pthread_mutex_lock(pthread_mutex_t* mutex) {
++  int rc;
++  if(!mutex) return EINVAL;
++  if(mutex->type == PTHREAD_MUTEX_RECURSIVE) {
++    rc = __MCF_gthr_rc_mutex_recurse(&mutex->u.recursive);
++    if(rc == 0) return 0;
++    rc = __MCF_gthr_rc_mutex_wait(&mutex->u.recursive, NULL);
++    return (rc == 0) ? 0 : EBUSY;
++  }
++  rc = _MCF_mutex_lock(&mutex->u.plain, NULL);
++  return (rc == 0) ? 0 : EBUSY;
++}
++
++static inline int pthread_mutex_trylock(pthread_mutex_t* mutex) {
++  int rc;
++  int64_t timeout = 0;
++  if(!mutex) return EINVAL;
++  if(mutex->type == PTHREAD_MUTEX_RECURSIVE) {
++    rc = __MCF_gthr_rc_mutex_recurse(&mutex->u.recursive);
++    if(rc == 0) return 0;
++    rc = __MCF_gthr_rc_mutex_wait(&mutex->u.recursive, &timeout);
++    return (rc == 0) ? 0 : EBUSY;
++  }
++  rc = _MCF_mutex_lock(&mutex->u.plain, &timeout);
++  return (rc == 0) ? 0 : EBUSY;
++}
++
++static inline int pthread_mutex_timedlock(pthread_mutex_t* mutex, const struct timespec* abstime) {
++  int rc;
++  int64_t timeout;
++  if(!mutex || !abstime) return EINVAL;
++  timeout = mcfpthread_abs_timeout_ms(abstime);
++  if(mutex->type == PTHREAD_MUTEX_RECURSIVE) {
++    rc = __MCF_gthr_rc_mutex_recurse(&mutex->u.recursive);
++    if(rc == 0) return 0;
++    rc = __MCF_gthr_rc_mutex_wait(&mutex->u.recursive, &timeout);
++    return (rc == 0) ? 0 : ETIMEDOUT;
++  }
++  rc = _MCF_mutex_lock(&mutex->u.plain, &timeout);
++  return (rc == 0) ? 0 : ETIMEDOUT;
++}
++
++static inline int pthread_mutex_unlock(pthread_mutex_t* mutex) {
++  if(!mutex) return EINVAL;
++  if(mutex->type == PTHREAD_MUTEX_RECURSIVE) {
++    __MCF_gthr_rc_mutex_release(&mutex->u.recursive);
++  } else {
++    _MCF_mutex_unlock(&mutex->u.plain);
++  }
++  return 0;
++}
++
++/* RWLock attributes */
++static inline int pthread_rwlockattr_init(pthread_rwlockattr_t* attr) {
++  if(!attr) return EINVAL;
++  attr->kind_np = PTHREAD_RWLOCK_DEFAULT_NP;
++  return 0;
++}
++
++static inline int pthread_rwlockattr_destroy(pthread_rwlockattr_t* attr) {
++  if(!attr) return EINVAL;
++  return 0;
++}
++
++static inline int pthread_rwlockattr_getkind_np(const pthread_rwlockattr_t* attr, int* pref) {
++  if(!attr || !pref) return EINVAL;
++  *pref = attr->kind_np;
++  return 0;
++}
++
++static inline int pthread_rwlockattr_setkind_np(pthread_rwlockattr_t* attr, int pref) {
++  if(!attr) return EINVAL;
++  if((pref != PTHREAD_RWLOCK_PREFER_READER_NP) &&
++     (pref != PTHREAD_RWLOCK_PREFER_WRITER_NP) &&
++     (pref != PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP) &&
++     (pref != PTHREAD_RWLOCK_DEFAULT_NP)) {
++    return EINVAL;
++  }
++  attr->kind_np = pref;
++  return 0;
++}
++
++/* RWLock */
++static inline int pthread_rwlock_init(pthread_rwlock_t* rwlock, const pthread_rwlockattr_t* attr) {
++  (void)attr;
++  if(!rwlock) return EINVAL;
++  _MCF_shared_mutex_init(rwlock);
++  return 0;
++}
++
++static inline int pthread_rwlock_destroy(pthread_rwlock_t* rwlock) {
++  if(!rwlock) return EINVAL;
++  return 0;
++}
++
++static inline int pthread_rwlock_rdlock(pthread_rwlock_t* rwlock) {
++  if(!rwlock) return EINVAL;
++  return (_MCF_shared_mutex_lock_shared(rwlock, NULL) == 0) ? 0 : EBUSY;
++}
++
++static inline int pthread_rwlock_tryrdlock(pthread_rwlock_t* rwlock) {
++  int64_t timeout = 0;
++  if(!rwlock) return EINVAL;
++  return (_MCF_shared_mutex_lock_shared(rwlock, &timeout) == 0) ? 0 : EBUSY;
++}
++
++static inline int pthread_rwlock_timedrdlock(pthread_rwlock_t* rwlock, const struct timespec* abstime) {
++  int64_t timeout;
++  if(!rwlock || !abstime) return EINVAL;
++  timeout = mcfpthread_abs_timeout_ms(abstime);
++  return (_MCF_shared_mutex_lock_shared(rwlock, &timeout) == 0) ? 0 : ETIMEDOUT;
++}
++
++static inline int pthread_rwlock_wrlock(pthread_rwlock_t* rwlock) {
++  if(!rwlock) return EINVAL;
++  return (_MCF_shared_mutex_lock_exclusive(rwlock, NULL) == 0) ? 0 : EBUSY;
++}
++
++static inline int pthread_rwlock_trywrlock(pthread_rwlock_t* rwlock) {
++  int64_t timeout = 0;
++  if(!rwlock) return EINVAL;
++  return (_MCF_shared_mutex_lock_exclusive(rwlock, &timeout) == 0) ? 0 : EBUSY;
++}
++
++static inline int pthread_rwlock_timedwrlock(pthread_rwlock_t* rwlock, const struct timespec* abstime) {
++  int64_t timeout;
++  if(!rwlock || !abstime) return EINVAL;
++  timeout = mcfpthread_abs_timeout_ms(abstime);
++  return (_MCF_shared_mutex_lock_exclusive(rwlock, &timeout) == 0) ? 0 : ETIMEDOUT;
++}
++
++static inline int pthread_rwlock_unlock(pthread_rwlock_t* rwlock) {
++  if(!rwlock) return EINVAL;
++  _MCF_shared_mutex_unlock(rwlock);
++  return 0;
++}
++
++/* Cond attrs */
++static inline int pthread_condattr_init(pthread_condattr_t* attr) {
++  if(!attr) return EINVAL;
++  attr->clock_id = CLOCK_REALTIME;
++  return 0;
++}
++
++static inline int pthread_condattr_destroy(pthread_condattr_t* attr) {
++  if(!attr) return EINVAL;
++  return 0;
++}
++
++static inline int pthread_condattr_getclock(const pthread_condattr_t* attr, clockid_t* clock_id) {
++  if(!attr || !clock_id) return EINVAL;
++  *clock_id = attr->clock_id;
++  return 0;
++}
++
++static inline int pthread_condattr_setclock(pthread_condattr_t* attr, clockid_t clock_id) {
++  if(!attr) return EINVAL;
++  if((clock_id != CLOCK_REALTIME) && (clock_id != CLOCK_MONOTONIC)) {
++    return EINVAL;
++  }
++  attr->clock_id = clock_id;
++  return 0;
++}
++
++/* Cond */
++static inline int pthread_cond_init(pthread_cond_t* cond, const pthread_condattr_t* cond_attr) {
++  (void)cond_attr;
++  if(!cond) return EINVAL;
++  _MCF_cond_init(cond);
++  return 0;
++}
++
++static inline int pthread_cond_destroy(pthread_cond_t* cond) {
++  if(!cond) return EINVAL;
++  return 0;
++}
++
++static inline int pthread_cond_signal(pthread_cond_t* cond) {
++  if(!cond) return EINVAL;
++  _MCF_cond_signal(cond);
++  return 0;
++}
++
++static inline int pthread_cond_broadcast(pthread_cond_t* cond) {
++  if(!cond) return EINVAL;
++  _MCF_cond_signal_all(cond);
++  return 0;
++}
++
++static inline int pthread_cond_wait(pthread_cond_t* cond, pthread_mutex_t* mutex) {
++  int rc;
++  if(!cond || !mutex) return EINVAL;
++  if(mutex->type == PTHREAD_MUTEX_RECURSIVE) {
++    rc = __MCF_gthr_cond_recursive_mutex_wait(cond, &mutex->u.recursive, NULL);
++  } else {
++    rc = __MCF_gthr_cond_mutex_wait(cond, &mutex->u.plain, NULL);
++  }
++  return (rc == 0) ? 0 : EINVAL;
++}
++
++static inline int pthread_cond_timedwait(
++    pthread_cond_t* cond,
++    pthread_mutex_t* mutex,
++    const struct timespec* abstime) {
++  int rc;
++  int64_t timeout;
++  if(!cond || !mutex || !abstime) return EINVAL;
++  timeout = mcfpthread_abs_timeout_ms(abstime);
++  if(mutex->type == PTHREAD_MUTEX_RECURSIVE) {
++    rc = __MCF_gthr_cond_recursive_mutex_wait(cond, &mutex->u.recursive, &timeout);
++  } else {
++    rc = __MCF_gthr_cond_mutex_wait(cond, &mutex->u.plain, &timeout);
++  }
++  return (rc == 0) ? 0 : ETIMEDOUT;
++}
++
++/* Spinlock (emulated with mutex) */
++static inline int pthread_spin_init(pthread_spinlock_t* lock, int pshared) {
++  if(!lock) return EINVAL;
++  if(pshared != PTHREAD_PROCESS_PRIVATE) return ENOTSUP;
++  _MCF_mutex_init(&lock->mtx);
++  return 0;
++}
++
++static inline int pthread_spin_destroy(pthread_spinlock_t* lock) {
++  if(!lock) return EINVAL;
++  return 0;
++}
++
++static inline int pthread_spin_lock(pthread_spinlock_t* lock) {
++  if(!lock) return EINVAL;
++  return (_MCF_mutex_lock(&lock->mtx, NULL) == 0) ? 0 : EBUSY;
++}
++
++static inline int pthread_spin_trylock(pthread_spinlock_t* lock) {
++  int64_t timeout = 0;
++  if(!lock) return EINVAL;
++  return (_MCF_mutex_lock(&lock->mtx, &timeout) == 0) ? 0 : EBUSY;
++}
++
++static inline int pthread_spin_unlock(pthread_spinlock_t* lock) {
++  if(!lock) return EINVAL;
++  _MCF_mutex_unlock(&lock->mtx);
++  return 0;
++}
++
++/* Barrier attrs */
++static inline int pthread_barrierattr_init(pthread_barrierattr_t* attr) {
++  if(!attr) return EINVAL;
++  attr->unused = 0;
++  return 0;
++}
++
++static inline int pthread_barrierattr_destroy(pthread_barrierattr_t* attr) {
++  if(!attr) return EINVAL;
++  return 0;
++}
++
++/* Barrier */
++static inline int pthread_barrier_init(
++    pthread_barrier_t* barrier,
++    const pthread_barrierattr_t* attr,
++    unsigned count) {
++  (void)attr;
++  if(!barrier || count == 0) return EINVAL;
++  _MCF_mutex_init(&barrier->mtx);
++  _MCF_cond_init(&barrier->cnd);
++  barrier->trip_count = count;
++  barrier->waiting = 0;
++  barrier->generation = 0;
++  return 0;
++}
++
++static inline int pthread_barrier_destroy(pthread_barrier_t* barrier) {
++  if(!barrier) return EINVAL;
++  return 0;
++}
++
++static inline int pthread_barrier_wait(pthread_barrier_t* barrier) {
++  int rc;
++  unsigned gen;
++  if(!barrier) return EINVAL;
++
++  rc = _MCF_mutex_lock(&barrier->mtx, NULL);
++  if(rc != 0) return EBUSY;
++
++  gen = barrier->generation;
++  barrier->waiting++;
++  if(barrier->waiting == barrier->trip_count) {
++    barrier->generation++;
++    barrier->waiting = 0;
++    _MCF_cond_signal_all(&barrier->cnd);
++    _MCF_mutex_unlock(&barrier->mtx);
++    return PTHREAD_BARRIER_SERIAL_THREAD;
++  }
++
++  while(gen == barrier->generation) {
++    rc = __MCF_gthr_cond_mutex_wait(&barrier->cnd, &barrier->mtx, NULL);
++    if(rc != 0) {
++      _MCF_mutex_unlock(&barrier->mtx);
++      return EINVAL;
++    }
++  }
++
++  _MCF_mutex_unlock(&barrier->mtx);
++  return 0;
++}
++
++#ifdef __cplusplus
++}
++#endif
++
++#endif
+diff -ruN a/libgomp/config/mcf/semaphore.h b/libgomp/config/mcf/semaphore.h
+--- a/libgomp/config/mcf/semaphore.h	1970-01-01 03:00:00.000000000 +0300
++++ b/libgomp/config/mcf/semaphore.h	2026-06-12 11:13:06.744147989 +0300
+@@ -0,0 +1,119 @@
++/* POSIX semaphore.h for MCF Gthread (mcfgthread).
++   Used by libgomp when --enable-threads=mcf.  */
++
++#ifndef _SEMAPHORE_H
++#define _SEMAPHORE_H 1
++
++#include <errno.h>
++#include <stdint.h>
++
++#include <mcfgthread/sem.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++typedef _MCF_sem sem_t;
++
++#define SEM_FAILED ((sem_t *) (intptr_t) -1)
++
++static inline int
++sem_init (sem_t *sem, int pshared, unsigned int value)
++{
++  if ( !sem )
++    {
++      errno = EINVAL;
++      return -1;
++    }
++  if ( pshared != 0 )
++    {
++      errno = ENOSYS;
++      return -1;
++    }
++  if ( _MCF_sem_init (sem, (intptr_t) value) != 0 )
++    {
++      errno = EINVAL;
++      return -1;
++    }
++  return 0;
++}
++
++static inline int
++sem_destroy (sem_t *sem)
++{
++  (void) sem;
++  return 0;
++}
++
++static inline int
++sem_wait (sem_t *sem)
++{
++  if ( !sem )
++    {
++      errno = EINVAL;
++      return -1;
++    }
++  if ( _MCF_sem_wait (sem, __MCF_nullptr) != 0 )
++    {
++      errno = EINTR;
++      return -1;
++    }
++  return 0;
++}
++
++static inline int
++sem_trywait (sem_t *sem)
++{
++  int64_t timeout = 0;
++
++  if ( !sem )
++    {
++      errno = EINVAL;
++      return -1;
++    }
++  if ( _MCF_sem_wait (sem, &timeout) != 0 )
++    {
++      errno = EAGAIN;
++      return -1;
++    }
++  return 0;
++}
++
++static inline int
++sem_post (sem_t *sem)
++{
++  if ( !sem )
++    {
++      errno = EINVAL;
++      return -1;
++    }
++  if ( _MCF_sem_signal (sem) != 0 )
++    {
++      errno = EOVERFLOW;
++      return -1;
++    }
++  return 0;
++}
++
++static inline int
++sem_getvalue (sem_t *sem, int *sval)
++{
++  intptr_t v;
++
++  if ( !sem || !sval )
++    {
++      errno = EINVAL;
++      return -1;
++    }
++  v = _MCF_sem_get (sem);
++  if ( v < 0 )
++    v = 0;
++  *sval = (int) v;
++  return 0;
++}
++
++#ifdef __cplusplus
++}
++#endif
++
++#endif /* _SEMAPHORE_H */
+diff -ruN a/libgomp/configure b/libgomp/configure
+--- a/libgomp/configure	2025-08-08 09:52:55.033591913 +0300
++++ b/libgomp/configure	2026-06-12 11:12:53.458094803 +0300
+@@ -655,6 +655,7 @@
+ tmake_file
+ XLDFLAGS
+ XCFLAGS
++mcf_gomp_inc
+ config_path
+ SYSROOT_CFLAGS_FOR_TARGET
+ FLOCK
+@@ -15036,6 +15037,34 @@
+ 
+ fi
+ 
++# libgomp internal POSIX shims for --enable-threads=mcf.
++mcf_gomp_inc=
++libgomp_use_pthreads=
++case "$ac_configure_args" in
++  *--enable-threads=mcf*)
++    mcf_gomp_inc="-I$srcdir/config/mcf"
++    CFLAGS="$CFLAGS $mcf_gomp_inc"
++    CPPFLAGS="$CPPFLAGS $mcf_gomp_inc"
++    libgomp_use_pthreads=yes
++    ;;
++esac
++
++case "$ac_configure_args" in
++  *--enable-threads=mcf*)
++for ac_header in unistd.h sys/loadavg.h sys/sysctl.h sys/time.h
++do :
++  as_ac_Header=`$as_echo "ac_cv_header_$ac_header" | $as_tr_sh`
++ac_fn_c_check_header_mongrel "$LINENO" "$ac_header" "$as_ac_Header" "$ac_includes_default"
++if eval test \"x\$"$as_ac_Header"\" = x"yes"; then :
++  cat >>confdefs.h <<_ACEOF
++#define `$as_echo "HAVE_$ac_header" | $as_tr_cpp` 1
++_ACEOF
++
++fi
++
++done
++    ;;
++  *)
+ for ac_header in pthread.h unistd.h semaphore.h sys/loadavg.h sys/sysctl.h sys/time.h
+ do :
+   as_ac_Header=`$as_echo "ac_cv_header_$ac_header" | $as_tr_sh`
+@@ -15048,6 +15077,8 @@
+ fi
+ 
+ done
++    ;;
++esac
+ 
+ 
+ XPCFLAGS=""
+@@ -15062,6 +15093,35 @@
+     libgomp_offloaded_only=yes
+     ;;
+   *)
++    if test x$libgomp_use_pthreads = xno; then
++      :
++    else
++    case "$ac_configure_args" in
++      *--enable-threads=mcf*)
++      save_LIBS="$LIBS"
++      LIBS="-lmcfgthread $LIBS"
++      cat confdefs.h - <<_ACEOF >conftest.$ac_ext
++/* end confdefs.h.  */
++#include <pthread.h>
++       void *g(void *d) { return NULL; }
++int
++main ()
++{
++pthread_t t; pthread_create(&t,NULL,g,NULL);
++  ;
++  return 0;
++}
++_ACEOF
++if ac_fn_c_try_link "$LINENO"; then :
++
++else
++  as_fn_error $? "MCF Gthread pthread shim failed to link libgomp" "$LINENO" 5
++fi
++rm -f core conftest.err conftest.$ac_objext \
++    conftest$ac_exeext conftest.$ac_ext
++      LIBS="$save_LIBS"
++      ;;
++      *)
+     # Check to see if -pthread or -lpthread is needed.  Prefer the former.
+     # In case the pthread.h system header is not found, this test will fail.
+     CFLAGS="$CFLAGS -pthread"
+@@ -15103,6 +15163,9 @@
+ fi
+ rm -f core conftest.err conftest.$ac_objext \
+     conftest$ac_exeext conftest.$ac_ext
++      ;;
++    esac
++    fi
+ esac
+ 
+ if test x$libgomp_use_pthreads != xno; then
+@@ -15556,6 +15619,10 @@
+ 
+ 
+ # Check for pthread_{,attr_}[sg]etaffinity_np.
++case "$ac_configure_args" in
++  *--enable-threads=mcf*)
++    ;;
++  *)
+ cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+ /* end confdefs.h.  */
+ #define _GNU_SOURCE
+@@ -15585,6 +15652,8 @@
+ fi
+ rm -f core conftest.err conftest.$ac_objext \
+     conftest$ac_exeext conftest.$ac_ext
++    ;;
++esac
+ 
+ # At least for glibc, clock_gettime is in librt.  But don't pull that
+ # in if it still doesn't give us the function we want.
+diff -ruN a/libgomp/configure.ac b/libgomp/configure.ac
+--- a/libgomp/configure.ac	2025-08-08 09:52:55.023591746 +0300
++++ b/libgomp/configure.ac	2026-06-12 11:12:16.764943848 +0300
+@@ -14,6 +14,11 @@
+    permit yes|no)
+ AC_MSG_RESULT($enable_version_specific_runtime_libs)
+ 
++AC_ARG_ENABLE([threads],
++[AS_HELP_STRING([--enable-threads=@<:@TYPE@:>@],
++  [Specify thread library to use (forwarded from top-level GCC configure)])],
++[enable_threads=$enableval], [enable_threads=])
++
+ # We would like our source tree to be readonly. However when releases or
+ # pre-releases are generated, the flex/bison generated files as well as the
+ # various formats of manuals need to be included along with the rest of the
+@@ -181,7 +186,20 @@
+ AC_STDC_HEADERS
+ AC_HEADER_TIME
+ ACX_HEADER_STRING
+-AC_CHECK_HEADERS(pthread.h unistd.h semaphore.h sys/loadavg.h sys/sysctl.h sys/time.h)
++mcf_gomp_inc=
++case "$enable_threads" in
++  mcf)
++    mcf_gomp_inc="-I$srcdir/config/mcf"
++    CFLAGS="$CFLAGS $mcf_gomp_inc"
++    CPPFLAGS="$CPPFLAGS $mcf_gomp_inc"
++    libgomp_use_pthreads=yes
++    ;;
++esac
++if test x"$enable_threads" = xmcf; then
++  AC_CHECK_HEADERS(unistd.h sys/loadavg.h sys/sysctl.h sys/time.h)
++else
++  AC_CHECK_HEADERS(pthread.h unistd.h semaphore.h sys/loadavg.h sys/sysctl.h sys/time.h)
++fi
+ 
+ XPCFLAGS=""
+ case "$host" in
+@@ -195,6 +213,20 @@
+     libgomp_offloaded_only=yes
+     ;;
+   *)
++    if test x$libgomp_use_pthreads = xno; then
++      :
++    elif test x"$enable_threads" = xmcf; then
++      save_LIBS="$LIBS"
++      LIBS="-lmcfgthread $LIBS"
++      AC_LINK_IFELSE(
++       [AC_LANG_PROGRAM(
++        [#include <pthread.h>
++         void *g(void *d) { return NULL; }],
++        [pthread_t t; pthread_create(&t,NULL,g,NULL);])],
++       [],
++       [AC_MSG_ERROR([MCF Gthread pthread shim failed to link libgomp])])
++      LIBS="$save_LIBS"
++    else
+     # Check to see if -pthread or -lpthread is needed.  Prefer the former.
+     # In case the pthread.h system header is not found, this test will fail.
+     CFLAGS="$CFLAGS -pthread"
+@@ -212,6 +244,7 @@
+         [pthread_t t; pthread_create(&t,NULL,g,NULL);])],
+        [],
+        [AC_MSG_ERROR([Pthreads are required to build libgomp])])])
++    fi
+ esac
+ 
+ if test x$libgomp_use_pthreads != xno; then
+@@ -256,6 +289,7 @@
+ GCC_LINUX_FUTEX(:)
+ 
+ # Check for pthread_{,attr_}[sg]etaffinity_np.
++if test x"$enable_threads" != xmcf; then
+ AC_LINK_IFELSE(
+  [AC_LANG_PROGRAM(
+   [#define _GNU_SOURCE
+@@ -273,6 +307,7 @@
+    pthread_attr_setaffinity_np (&attr, sizeof (cpu_set_t), &cpuset);])],
+   AC_DEFINE(HAVE_PTHREAD_AFFINITY_NP, 1,
+ [	Define if pthread_{,attr_}{g,s}etaffinity_np is supported.]))
++fi
+ 
+ # At least for glibc, clock_gettime is in librt.  But don't pull that
+ # in if it still doesn't give us the function we want.
+@@ -373,6 +408,7 @@
+ FCFLAGS="$FCFLAGS $CET_FLAGS"
+ 
+ AC_SUBST(config_path)
++AC_SUBST(mcf_gomp_inc)
+ AC_SUBST(XCFLAGS)
+ AC_SUBST(XLDFLAGS)
+ 
+diff -ruN a/libgomp/Makefile.am b/libgomp/Makefile.am
+--- a/libgomp/Makefile.am	2025-08-08 09:52:55.027591812 +0300
++++ b/libgomp/Makefile.am	2026-06-12 11:16:56.097962686 +0300
+@@ -16,7 +16,7 @@
+ 
+ vpath % $(strip $(search_path))
+ 
+-AM_CPPFLAGS = $(addprefix -I, $(search_path))
++AM_CPPFLAGS = $(addprefix -I, $(search_path)) @mcf_gomp_inc@
+ AM_CFLAGS = $(XCFLAGS)
+ AM_LDFLAGS = $(XLDFLAGS) $(SECTION_LDFLAGS) $(OPT_LDFLAGS)
+ 
+diff -ruN a/libgomp/Makefile.in b/libgomp/Makefile.in
+--- a/libgomp/Makefile.in	2025-08-08 09:52:55.030591863 +0300
++++ b/libgomp/Makefile.in	2026-06-12 11:12:16.639943323 +0300
+@@ -520,7 +520,7 @@
+ 
+ fincludedir = $(libdir)/gcc/$(target_alias)/$(gcc_version)$(MULTISUBDIR)/finclude
+ libsubincludedir = $(libdir)/gcc/$(target_alias)/$(gcc_version)/include
+-AM_CPPFLAGS = $(addprefix -I, $(search_path))
++AM_CPPFLAGS = $(addprefix -I, $(search_path)) @mcf_gomp_inc@
+ AM_CFLAGS = $(XCFLAGS)
+ AM_LDFLAGS = $(XLDFLAGS) $(SECTION_LDFLAGS) $(OPT_LDFLAGS)
+ toolexeclib_LTLIBRARIES = libgomp.la $(am__append_1) $(am__append_2)

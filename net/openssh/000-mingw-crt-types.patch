@@ -1,0 +1,31 @@
+MinGW's CRT already defines these types. The typedefs stay in place
+for the MSVC build, which does not define __MINGW32__.
+
+--- a/contrib/win32/win32compat/inc/sys/types.h
++++ b/contrib/win32/win32compat/inc/sys/types.h
+@@ -2,15 +2,25 @@
+ #include "..\crtheaders.h"
+ #include SYS_TYPES_H
+ 
++#if !defined(__MINGW32__) || !defined(_DEV_T_DEFINED)
+ typedef _dev_t dev_t;
++#endif
++#if !defined(__MINGW32__) || !defined(_OFF_T_DEFINED)
+ typedef long long off_t;
++#endif
+ typedef unsigned int uid_t;
+ typedef unsigned int gid_t;
+ 
++#if !defined(__MINGW32__) || !defined(_MODE_T_)
+ typedef unsigned short _mode_t;
+ typedef _mode_t mode_t;
++#endif
++#if !defined(__MINGW32__) || !defined(_SSIZE_T_DEFINED)
+ typedef int ssize_t;
++#endif
++#if !defined(__MINGW32__) || !defined(_PID_T_)
+ typedef int pid_t;
++#endif
+ 
+ typedef unsigned int	nfds_t;
+ 

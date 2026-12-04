@@ -1,0 +1,91 @@
+--- a/gdb/configure.ac
++++ b/gdb/configure.ac
+@@ -836,6 +836,15 @@
+ AC_ARG_WITH(python,
+   AS_HELP_STRING([--with-python@<:@=PYTHON@:>@], [include python support (auto/yes/no/<python-program>)]),
+   [], [with_python=auto])
++AC_ARG_WITH(python-includes,
++  AS_HELP_STRING([--with-python-includes=FLAGS], [preprocessor flags for Python headers]),
++  [], [])
++AC_ARG_WITH(python-ldflags,
++  AS_HELP_STRING([--with-python-ldflags=FLAGS], [linker flags for libpython]),
++  [], [])
++AC_ARG_WITH(python-prefix,
++  AS_HELP_STRING([--with-python-prefix=DIR], [Python installation prefix]),
++  [], [])
+ AC_MSG_CHECKING([whether to use python])
+ AC_MSG_RESULT([$with_python])
+ 
+@@ -908,7 +917,22 @@
+     esac
+   esac
+ 
+-  if test "${python_prog}" != missing; then
++  gdb_python_direct=no
++  if test -n "${with_python_includes+x}${with_python_ldflags+x}${with_python_prefix+x}"; then
++    if test -n "${with_python_includes}" && test "${with_python_includes}" != no \
++       && test -n "${with_python_ldflags}" && test "${with_python_ldflags}" != no \
++       && test -n "${with_python_prefix}" && test "${with_python_prefix}" != no; then
++      gdb_python_direct=yes
++    else
++      AC_MSG_ERROR([--with-python-includes, --with-python-ldflags and --with-python-prefix must be given together])
++    fi
++  fi
++  if test "${gdb_python_direct}" = yes; then
++    python_includes="${with_python_includes}"
++    python_libs="${with_python_ldflags}"
++    python_prefix="${with_python_prefix}"
++    have_python_config=yes
++  elif test "${python_prog}" != missing; then
+     # We have a python program to use, but it may be too old.
+     # Don't flag an error for --with-python=auto (the default).
+     have_python_config=yes
+--- a/gdb/configure
++++ b/gdb/configure
+@@ -955,6 +955,9 @@
+ with_libexpat_prefix
+ with_libexpat_type
+ with_python
++with_python_includes
++with_python_ldflags
++with_python_prefix
+ with_python_libdir
+ with_guile
+ enable_gdb_compile
+@@ -1738,6 +1741,12 @@
+   --with-libexpat-type=TYPE     type of library to search for (auto/static/shared)
+   --with-python[=PYTHON]  include python support
+                           (auto/yes/no/<python-program>)
++  --with-python-includes=FLAGS
++                          preprocessor flags for Python headers
++  --with-python-ldflags=FLAGS
++                          linker flags for libpython
++  --with-python-prefix=DIR
++                          Python installation prefix
+   --with-python-libdir[=DIR]
+                           search for python's libraries in DIR
+   --with-guile[=GUILE]    include guile support
+@@ -28082,7 +28091,22 @@
+     esac
+   esac
+ 
+-  if test "${python_prog}" != missing; then
++  gdb_python_direct=no
++  if test -n "${with_python_includes+x}${with_python_ldflags+x}${with_python_prefix+x}"; then
++    if test -n "${with_python_includes}" && test "${with_python_includes}" != no \
++       && test -n "${with_python_ldflags}" && test "${with_python_ldflags}" != no \
++       && test -n "${with_python_prefix}" && test "${with_python_prefix}" != no; then
++      gdb_python_direct=yes
++    else
++      as_fn_error $? "--with-python-includes, --with-python-ldflags and --with-python-prefix must be given together" "$LINENO" 5
++    fi
++  fi
++  if test "${gdb_python_direct}" = yes; then
++    python_includes="${with_python_includes}"
++    python_libs="${with_python_ldflags}"
++    python_prefix="${with_python_prefix}"
++    have_python_config=yes
++  elif test "${python_prog}" != missing; then
+     # We have a python program to use, but it may be too old.
+     # Don't flag an error for --with-python=auto (the default).
+     have_python_config=yes

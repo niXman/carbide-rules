@@ -1,0 +1,11 @@
+--- a/libcxx/include/cstdlib
++++ b/libcxx/include/cstdlib
+@@ -148,7 +148,7 @@
+ using ::at_quick_exit _LIBCPP_USING_IF_EXISTS;
+ using ::quick_exit _LIBCPP_USING_IF_EXISTS;
+ #  endif
+-#  if _LIBCPP_STD_VER >= 17
++#  if _LIBCPP_STD_VER >= 17 && (__has_attribute(__using_if_exists__) || !defined(__MINGW32__))
+ using ::aligned_alloc _LIBCPP_USING_IF_EXISTS;
+ #  endif
+ 

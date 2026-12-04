@@ -1,0 +1,27 @@
+--- a/CodeLite/Platform/MSYS2.cpp
++++ b/CodeLite/Platform/MSYS2.cpp
+@@ -145,14 +145,16 @@
+         }
+     }
+ 
+-    // cargo (MSYS2 path)
+-    wxFileName cargo_msys_bin{ *msyspath, wxEmptyString };
+-    cargo_msys_bin.AppendDir("home");
+-    cargo_msys_bin.AppendDir(::wxGetUserId());
+-    cargo_msys_bin.AppendDir(".cargo");
+-    cargo_msys_bin.AppendDir("bin");
+-    if (cargo_msys_bin.DirExists()) {
+-        paths_to_try.Add(cargo_msys_bin.GetPath());
++    // cargo (MSYS2 path) - only if MSYS2 is installed
++    if (msyspath) {
++        wxFileName cargo_msys_bin{ *msyspath, wxEmptyString };
++        cargo_msys_bin.AppendDir("home");
++        cargo_msys_bin.AppendDir(::wxGetUserId());
++        cargo_msys_bin.AppendDir(".cargo");
++        cargo_msys_bin.AppendDir("bin");
++        if (cargo_msys_bin.DirExists()) {
++            paths_to_try.Add(cargo_msys_bin.GetPath());
++        }
+     }
+ 
+     // cargo (Windows native path)

@@ -1,0 +1,14 @@
+diff --git a/gcc/cp/Make-lang.in b/gcc/cp/Make-lang.in
+--- a/gcc/cp/Make-lang.in
++++ b/gcc/cp/Make-lang.in
+@@ -246,7 +246,9 @@ c++.srcman: doc/g++.1
+ 
+ # If C++ is enabled, require the selftests to be run for it
+ # at each stage of the build:
+-selftest-c++: s-selftest-c++
++# Split bootstrap: GCC_FOR_TARGET is the stage-0 C-only driver (cross-c /
++# mingw-w64-c); it cannot run -xc++ selftests during all-gcc.
++selftest-c++:
+ 
+ CPP_SELFTEST_DEPS = cc1plus$(exeext) $(SELFTEST_DEPS)
+ CPP_SELFTEST_FLAGS = -xc++ $(SELFTEST_FLAGS)

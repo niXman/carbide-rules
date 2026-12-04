@@ -1,0 +1,14 @@
+diff -ruN a/lldb/source/API/SBFile.cpp b/lldb/source/API/SBFile.cpp
+--- a/lldb/source/API/SBFile.cpp	2026-11-18 00:20:43.567610005 +0200
++++ b/lldb/source/API/SBFile.cpp	2026-11-18 00:20:43.605610018 +0200
+@@ -11,6 +11,10 @@
+ #include "lldb/Host/File.h"
+ #include "lldb/Utility/Instrumentation.h"
+ 
++#if _WIN32
++#include <io.h>
++#endif
++
+ using namespace lldb;
+ using namespace lldb_private;
+ 

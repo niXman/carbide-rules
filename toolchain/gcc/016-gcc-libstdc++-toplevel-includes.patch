@@ -1,0 +1,13 @@
+diff --git a/libstdc++-v3/acinclude.m4 b/libstdc++-v3/acinclude.m4
+--- a/libstdc++-v3/acinclude.m4
++++ b/libstdc++-v3/acinclude.m4
+@@ -681,7 +681,7 @@ AC_DEFUN([GLIBCXX_EXPORT_INCLUDES], [
+ 
+   # Stuff in the actual top level.  Currently only used by libsupc++ to
+   # get unwind* headers from the libgcc dir.
+   #TOPLEVEL_INCLUDES='-I$(toplevel_srcdir)/libgcc -I$(toplevel_srcdir)/include'
+-  TOPLEVEL_INCLUDES='-I$(toplevel_srcdir)/libgcc'
++  TOPLEVEL_INCLUDES='-I$(toplevel_srcdir)/libgcc -I$(toplevel_builddir)/libgcc'
+ 
+   # Now, export this to all the little Makefiles....
+   AC_SUBST(GLIBCXX_INCLUDES)

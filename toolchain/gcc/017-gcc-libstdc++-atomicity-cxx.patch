@@ -1,0 +1,28 @@
+# Split bootstrap: GCC_FOR_TARGET is the C-only cross-c / stage-0 driver.
+# LTCOMPILE invokes that driver; a .cc file then dies with
+# "C++ compiler not installed on this system". atomicity.o already uses
+# CXXCOMPILE; the .lo rule must use LTCXXCOMPILE to match.
+diff --git a/libstdc++-v3/libsupc++/Makefile.am b/libstdc++-v3/libsupc++/Makefile.am
+--- a/libstdc++-v3/libsupc++/Makefile.am
++++ b/libstdc++-v3/libsupc++/Makefile.am
+@@ -133,7 +133,7 @@ atomicity.cc: ${atomicity_file}
+ 	$(LN_S) ${atomicity_file} ./atomicity.cc || true
+ 
+ atomicity.lo: atomicity.cc
+-	$(LTCOMPILE) -fwrapv -c $<
++	$(LTCXXCOMPILE) -fwrapv -c $<
+ atomicity.o: atomicity.cc
+ 	$(CXXCOMPILE) -fwrapv -c $<
+ 
+diff --git a/libstdc++-v3/libsupc++/Makefile.in b/libstdc++-v3/libsupc++/Makefile.in
+--- a/libstdc++-v3/libsupc++/Makefile.in
++++ b/libstdc++-v3/libsupc++/Makefile.in
+@@ -977,7 +977,7 @@ atomicity.cc: ${atomicity_file}
+ 	$(LN_S) ${atomicity_file} ./atomicity.cc || true
+ 
+ atomicity.lo: atomicity.cc
+-	$(LTCOMPILE) -fwrapv -c $<
++	$(LTCXXCOMPILE) -fwrapv -c $<
+ atomicity.o: atomicity.cc
+ 	$(CXXCOMPILE) -fwrapv -c $<
+ 

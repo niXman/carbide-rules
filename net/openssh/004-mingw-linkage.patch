@@ -1,0 +1,59 @@
+The completion-key cast and the passwd tag are plain C and build
+with cl.exe. The ETW bodies are emitted as static inline only for
+MinGW. The MSVC selectany objects stay as the header generated them.
+
+--- a/sshpty.h
++++ b/sshpty.h
+@@ -24,5 +24,6 @@
+ void	 pty_release(const char *);
+ void	 pty_make_controlling_tty(int *, const char *);
+ void	 pty_change_window_size(int, u_int, u_int, u_int, u_int);
++struct passwd;
+ void	 pty_setowner(struct passwd *, const char *);
+ void	 disconnect_controlling_tty(void);
+--- a/contrib/win32/win32compat/openssh-events.h
++++ b/contrib/win32/win32compat/openssh-events.h
+@@ -14,6 +14,21 @@
+ #define ETW_INLINE DECLSPEC_NOINLINE __inline
+ #endif
+ 
++#ifdef __MINGW32__
++#pragma push_macro("EXTERN_C")
++#pragma push_macro("__declspec")
++#pragma push_macro("DECLSPEC_NOINLINE")
++#pragma push_macro("ETW_INLINE")
++#undef EXTERN_C
++#undef __declspec
++#undef DECLSPEC_NOINLINE
++#undef ETW_INLINE
++#define EXTERN_C static
++#define __declspec(x)
++#define DECLSPEC_NOINLINE static
++#define ETW_INLINE static inline
++#endif
++
+ #if defined(__cplusplus)
+ extern "C" {
+ #endif
+@@ -495,3 +510,10 @@
+ #define MSG_level_Informational              0x50000004L
+ #define MSG_OpenSSH_level_Debug_message      0x50000010L
+ #define MSG_OpenSSH_event_message            0xB0000001L
++
++#ifdef __MINGW32__
++#pragma pop_macro("ETW_INLINE")
++#pragma pop_macro("DECLSPEC_NOINLINE")
++#pragma pop_macro("__declspec")
++#pragma pop_macro("EXTERN_C")
++#endif
+--- a/contrib/win32/win32compat/ssh-agent/agent.c
++++ b/contrib/win32/win32compat/ssh-agent/agent.c
+@@ -80,7 +80,7 @@
+ 	while (1) {
+ 		con = NULL;
+ 		p_ol = NULL;
+-		if (GetQueuedCompletionStatus(ioc_port, &bytes, &(ULONG_PTR)con, &p_ol, INFINITE) == FALSE) {
++		if (GetQueuedCompletionStatus(ioc_port, &bytes, (PULONG_PTR)&con, &p_ol, INFINITE) == FALSE) {
+ 			debug("iocp error: %d on %p", GetLastError(), con);
+ 			if (con)
+ 				agent_connection_on_error(con, GetLastError());

@@ -1,0 +1,13 @@
+--- a/cmake/Modules/UtilsHelper.cmake
++++ b/cmake/Modules/UtilsHelper.cmake
+@@ -206,10 +206,5 @@
+     else()
+         set(WIN_CMD_SHELL 1)
+         set(MSW 1)
+-        execute_process(
+-            COMMAND sh "-c" "uname -s"
+-            OUTPUT_VARIABLE _OS_NAME
+-            OUTPUT_STRIP_TRAILING_WHITESPACE)
+-        message(FATAL_ERROR "${_OS_NAME}")
+     endif()
+ endif() # UNIX -> WIN32

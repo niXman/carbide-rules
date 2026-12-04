@@ -1,0 +1,43 @@
+--- a/Makefile
++++ b/Makefile
+@@ -11,6 +11,19 @@
+ VSCODE_TESTS_BASE_URL = 'https://raw.githubusercontent.com/microsoft/vscode/e6a45f4242ebddb7aa9a229f85555e8a3bd987e2/src/vs/editor/test/common/model/'
+ CGO_ENABLED := $(if $(CGO_ENABLED),$(CGO_ENABLED),0)
+ 
++# cross build. generate and the version helpers force the host GOOS themselves.
++GOOS ?= windows
++GOARCH ?= amd64
++export GOOS
++export GOARCH
++
++PREFIX ?= /usr/local
++ifeq ($(GOOS),windows)
++MICRO_BIN := micro.exe
++else
++MICRO_BIN := micro
++endif
++
+ ADDITIONAL_GO_LINKER_FLAGS := ""
+ GOHOSTOS = $(shell go env GOHOSTOS)
+ ifeq ($(GOHOSTOS), darwin)
+@@ -24,7 +37,7 @@
+ build: generate build-quick
+ 
+ build-quick:
+-	CGO_ENABLED=$(CGO_ENABLED) go build -trimpath -ldflags "-s -w $(GOVARS) $(ADDITIONAL_GO_LINKER_FLAGS)" ./cmd/micro
++	CGO_ENABLED=$(CGO_ENABLED) go build -trimpath -ldflags "-s -w $(GOVARS) $(ADDITIONAL_GO_LINKER_FLAGS)" -o $(MICRO_BIN) ./cmd/micro
+ 
+ build-dbg:
+ 	CGO_ENABLED=$(CGO_ENABLED) go build -trimpath -ldflags "$(ADDITIONAL_GO_LINKER_FLAGS) $(DEBUGVAR)" ./cmd/micro
+@@ -33,8 +46,9 @@
+ 
+ build-all: build
+ 
+-install: generate
+-	go install -ldflags "-s -w $(GOVARS) $(ADDITIONAL_GO_LINKER_FLAGS)" ./cmd/micro
++install: build
++	mkdir -p $(DESTDIR)$(PREFIX)/bin
++	cp -a $(MICRO_BIN) $(DESTDIR)$(PREFIX)/bin/$(MICRO_BIN)
+ 
+ install-all: install
+ 

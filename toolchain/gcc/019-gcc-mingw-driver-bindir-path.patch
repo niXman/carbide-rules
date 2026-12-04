@@ -1,0 +1,93 @@
+diff --git a/gcc/config/i386/xm-mingw32.h b/gcc/config/i386/xm-mingw32.h
+--- a/gcc/config/i386/xm-mingw32.h
++++ b/gcc/config/i386/xm-mingw32.h
+@@ -37,3 +37,8 @@
+    "long long" values.  Instead, we use "I64".  */
+ #define HOST_LONG_LONG_FORMAT "I64"
+ #endif
++
++#ifndef USED_FOR_TARGET
++extern void mingw_driver_host_init (void);
++#define GCC_DRIVER_HOST_INITIALIZATION mingw_driver_host_init ()
++#endif
+diff --git a/gcc/config/i386/driver-mingw32.cc b/gcc/config/i386/driver-mingw32.cc
+--- a/gcc/config/i386/driver-mingw32.cc
++++ b/gcc/config/i386/driver-mingw32.cc
+@@ -26,3 +26,77 @@
+ #ifdef MINGW_DOWILDCARD
+ int _dowildcard = MINGW_DOWILDCARD;
+ #endif
++
++#define WIN32_LEAN_AND_MEAN
++#ifndef NOMINMAX
++#define NOMINMAX
++#endif
++#include <windows.h>
++#include <stdlib.h>
++
++void
++mingw_driver_host_init (void)
++{
++  const DWORD cap = 32768;
++  wchar_t *module = (wchar_t *) malloc (cap * sizeof (wchar_t));
++  DWORD n;
++  wchar_t *slash;
++  size_t dirlen;
++  DWORD old_chars;
++  size_t bytes;
++  wchar_t *entry;
++  wchar_t *dst;
++
++  if (module == NULL)
++    return;
++
++  n = GetModuleFileNameW (NULL, module, cap);
++  if (n == 0 || n >= cap)
++    {
++      free (module);
++      return;
++    }
++
++  slash = module + n;
++  while (slash > module && slash[-1] != L'\\' && slash[-1] != L'/')
++    --slash;
++  if (slash == module)
++    {
++      free (module);
++      return;
++    }
++
++  if ((slash - module) == 3
++      && module[1] == L':'
++      && (module[2] == L'\\' || module[2] == L'/'))
++    *slash = L'\0';
++  else
++    slash[-1] = L'\0';
++
++  dirlen = wcslen (module);
++  old_chars = GetEnvironmentVariableW (L"PATH", NULL, 0);
++
++  bytes = (5 + dirlen + 1) * sizeof (wchar_t);
++  if (old_chars > 1)
++    bytes += (size_t) old_chars * sizeof (wchar_t);
++  entry = (wchar_t *) malloc (bytes);
++  if (entry == NULL)
++    {
++      free (module);
++      return;
++    }
++
++  wcscpy (entry, L"PATH=");
++  wcscat (entry, module);
++  if (old_chars > 1)
++    {
++      wcscat (entry, L";");
++      dst = entry + wcslen (entry);
++      if (GetEnvironmentVariableW (L"PATH", dst, old_chars) == 0)
++        dst[-1] = L'\0';
++    }
++
++  free (module);
++  if (_wputenv (entry) != 0)
++    free (entry);
++}

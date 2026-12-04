@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Carbide <carbide@local>
+Date: Sat, 18 Jul 2026 00:00:00 +0000
+Subject: [PATCH 109/N] hmac/blake2: undef __cpuid after <cpuid.h> on MinGW
+
+With MODULE_BUILDTYPE=static these modules are builtins
+(Py_BUILD_CORE_BUILTIN). Clinic then pulls mimalloc -> Windows
+intrin.h, which declares a 2-arg __cpuid(). GCC <cpuid.h> already
+defined a 5-arg __cpuid macro, so the Windows declaration breaks.
+
+We only call __cpuid_count, so drop the conflicting macro after include.
+---
+--- a/Modules/blake2module.c	2026-07-18 15:28:31.406129318 +0300
++++ b/Modules/blake2module.c	2026-07-18 15:28:31.425129391 +0300
+@@ -35,6 +35,12 @@
+ 
+ #if defined(__x86_64__) && defined(__GNUC__)
+ #include <cpuid.h>
++#ifdef __MINGW32__
++/* GCC <cpuid.h> defines a 5-arg __cpuid macro; MinGW intrin.h (via
++ * mimalloc when Py_BUILD_CORE_BUILTIN) declares a 2-arg __cpuid().
++ * Only __cpuid_count is used below. */
++#undef __cpuid
++#endif
+ #elif defined(_M_X64)
+ #include <intrin.h>
+ #endif
+--- a/Modules/hmacmodule.c	2026-07-18 15:28:31.405129315 +0300
++++ b/Modules/hmacmodule.c	2026-07-18 15:28:31.425129391 +0300
+@@ -26,6 +26,12 @@
+  */
+ #if defined(__x86_64__) && defined(__GNUC__)
+ #  include <cpuid.h>
++#  ifdef __MINGW32__
++/* GCC <cpuid.h> defines a 5-arg __cpuid macro; MinGW intrin.h (via
++ * mimalloc when Py_BUILD_CORE_BUILTIN) declares a 2-arg __cpuid().
++ * Only __cpuid_count is used below. */
++#    undef __cpuid
++#  endif
+ #elif defined(_M_X64)
+ #  include <intrin.h>
+ #endif

@@ -1,0 +1,48 @@
+--- a/lldb/source/API/CMakeLists.txt
++++ b/lldb/source/API/CMakeLists.txt
+@@ -165,4 +165,45 @@
+ if(LLDB_BUILD_STATIC)
+   target_compile_definitions(liblldb PUBLIC LLDB_STATIC)
+   install(TARGETS liblldb COMPONENT liblldb ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
++  set(LLDB_STATIC_LINK_RESPONSE_FILE
++    "${CMAKE_BINARY_DIR}/tools/lldb/tools/driver/CMakeFiles/lldb.dir/linkLibs.rsp")
++  set(LLDB_STATIC_PC_INSTALL_CODE [==[
++    file(READ "@LLDB_STATIC_LINK_RESPONSE_FILE@" _lldb_link_arguments)
++    separate_arguments(_lldb_link_arguments UNIX_COMMAND "${_lldb_link_arguments}")
++    set(_lldb_archives)
++    set(_lldb_system_libraries)
++    foreach(_lldb_arg IN LISTS _lldb_link_arguments)
++      if(_lldb_arg MATCHES "\\.dll\\.a$")
++        continue()
++      elseif(_lldb_arg MATCHES "\\.a$")
++        get_filename_component(_lldb_archive "${_lldb_arg}" NAME)
++        string(REGEX REPLACE "^lib" "" _lldb_library "${_lldb_archive}")
++        string(REGEX REPLACE "\\.a$" "" _lldb_library "${_lldb_library}")
++        list(APPEND _lldb_archives "-l${_lldb_library}")
++      elseif(_lldb_arg MATCHES "^-l")
++        list(APPEND _lldb_system_libraries "${_lldb_arg}")
++      endif()
++    endforeach()
++    string(JOIN " " _lldb_archives ${_lldb_archives})
++    string(JOIN " " _lldb_system_libraries ${_lldb_system_libraries})
++    set(_lldb_pc_content [=[
++prefix=${pcfiledir}/../..
++exec_prefix=${prefix}
++libdir=${prefix}/lib
++includedir=${prefix}/include
++
++Name: LLDB static API
++Description: LLDB static API and transitive link dependencies
++Version: @LLDB_VERSION@
++Cflags: -I${includedir} -DLLDB_STATIC
++]=])
++    string(APPEND _lldb_pc_content
++      "Libs: -L\${libdir} -Wl,--start-group ${_lldb_archives} "
++      "-Wl,--end-group ${_lldb_system_libraries}\n")
++    set(_lldb_pc_dir "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/pkgconfig")
++    file(MAKE_DIRECTORY "${_lldb_pc_dir}")
++    file(WRITE "${_lldb_pc_dir}/lldb-static.pc" "${_lldb_pc_content}")
++  ]==])
++  string(CONFIGURE "${LLDB_STATIC_PC_INSTALL_CODE}" LLDB_STATIC_PC_INSTALL_CODE @ONLY)
++  install(CODE "${LLDB_STATIC_PC_INSTALL_CODE}")
+ endif()

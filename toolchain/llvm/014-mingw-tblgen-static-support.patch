@@ -1,0 +1,14 @@
+diff -ruN /tmp/clang-tblgen-static/a/clang/lib/Support/CMakeLists.txt /tmp/clang-tblgen-static/b/clang/lib/Support/CMakeLists.txt
+--- a/clang/lib/Support/CMakeLists.txt	2026-11-17 14:12:49.208709556 +0200
++++ b/clang/lib/Support/CMakeLists.txt	2026-11-17 14:12:49.242709407 +0200
+@@ -15,7 +15,9 @@
+ 
+ add_clang_library(clangSupport ${clangSupport_sources})
+ 
+-if (TARGET obj.clangSupport)
++# obj.clangSupport is compiled against libLLVM.dll (dllimport). clang-tblgen
++# links the static archives, which do not provide the __imp_ thunks.
++if (TARGET obj.clangSupport AND NOT LLVM_LINK_LLVM_DYLIB)
+   add_library(clangSupport_tablegen ALIAS obj.clangSupport)
+ elseif (NOT LLVM_LINK_LLVM_DYLIB)
+   add_library(clangSupport_tablegen ALIAS clangSupport)

@@ -1,0 +1,13 @@
+--- a/src/plugins/contrib/clangd_client/src/winprocess/asyncprocess/procutils.h
++++ b/src/plugins/contrib/clangd_client/src/winprocess/asyncprocess/procutils.h
+@@ -23,8 +23,8 @@
+ #ifdef __WINDOWS__          // __WINDOWS__ defined by wx/defs.h
+ #include "wx/msw/wrapwin.h" // includes windows.h
+ //#include <devpropdef.h>
+-#include <Psapi.h>
+-#include <SetupAPI.h>
++#include <psapi.h>
++#include <setupapi.h>
+ #include <tlhelp32.h>
+ #endif
+ 

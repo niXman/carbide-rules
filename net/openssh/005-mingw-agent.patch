@@ -1,0 +1,24 @@
+gcc rejects a pointer difference between const u_char * and const char *, and a static definition after an extern declaration.
+
+--- a/contrib/win32/win32compat/ssh-agent/connection.c
++++ b/contrib/win32/win32compat/ssh-agent/connection.c
+@@ -34,7 +34,7 @@
+ 
+ #pragma warning(push, 3)
+ 
+-int process_request(struct agent_connection*);
++static int process_request(struct agent_connection*);
+ 
+ #define ABORT_CONNECTION_RETURN(c) do {	\
+ 	c->state = DONE;		\
+--- a/contrib/win32/win32compat/ssh-agent/keyagent-request.c
++++ b/contrib/win32/win32compat/ssh-agent/keyagent-request.c
+@@ -303,7 +303,7 @@
+ 	memset(&sa, 0, sizeof(SECURITY_ATTRIBUTES));
+ 	blob = sshbuf_ptr(request);
+ 	if (sshkey_private_deserialize(request, &key) != 0 ||
+-	   (blob_len = (sshbuf_ptr(request) - blob) & 0xffffffff) == 0 ||
++	   (blob_len = (sshbuf_ptr(request) - (const u_char *)blob) & 0xffffffff) == 0 ||
+ 	    sshbuf_get_cstring(request, &comment, &comment_len) != 0) {
+ 		debug("key add request is invalid");
+ 		request_invalid = 1;

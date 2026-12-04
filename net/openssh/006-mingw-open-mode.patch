@@ -1,0 +1,15 @@
+mode_t is a short, so a variadic call promotes it to int. va_arg must
+use the promoted type. gcc turns the short form into ud2; the int form
+is the same read MSVC already needs on the Windows x64 ABI.
+
+--- a/contrib/win32/win32compat/w32fd.c
++++ b/contrib/win32/win32compat/w32fd.c
+@@ -542,7 +542,7 @@
+ 		return -1;
+ 	if (flags & O_CREAT) {
+ 		va_start(valist, flags);
+-		mode = va_arg(valist, mode_t);
++		mode = (mode_t)va_arg(valist, int);
+ 		va_end(valist);
+ 	}
+ 

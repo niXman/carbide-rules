@@ -1,0 +1,1109 @@
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/ADT/SmallVector.h /tmp/clang-extern-template/b/llvm/include/llvm/ADT/SmallVector.h
+--- a/llvm/include/llvm/ADT/SmallVector.h	2026-11-17 17:10:04.981758593 +0200
++++ b/llvm/include/llvm/ADT/SmallVector.h	2026-11-17 17:10:04.981758593 +0200
+@@ -1353,9 +1353,9 @@
+ }
+ 
+ // Explicit instantiations
+-extern template class llvm::SmallVectorBase<uint32_t>;
++LLVM_EXTERN_TEMPLATE(class llvm::SmallVectorBase<uint32_t>);
+ #if SIZE_MAX > UINT32_MAX
+-extern template class llvm::SmallVectorBase<uint64_t>;
++LLVM_EXTERN_TEMPLATE(class llvm::SmallVectorBase<uint64_t>);
+ #endif
+ 
+ // Provide DenseMapInfo for SmallVector of a type which has info.
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Analysis/CGSCCPassManager.h /tmp/clang-extern-template/b/llvm/include/llvm/Analysis/CGSCCPassManager.h
+--- a/llvm/include/llvm/Analysis/CGSCCPassManager.h	2026-11-17 17:10:04.985758624 +0200
++++ b/llvm/include/llvm/Analysis/CGSCCPassManager.h	2026-11-17 17:10:04.986758631 +0200
+@@ -109,10 +109,10 @@
+ #define DEBUG_TYPE "cgscc"
+ 
+ /// Extern template declaration for the analysis set for this IR unit.
+-extern template class LLVM_TEMPLATE_ABI AllAnalysesOn<LazyCallGraph::SCC>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI AllAnalysesOn<LazyCallGraph::SCC>);
+ 
+-extern template class LLVM_TEMPLATE_ABI
+-    AnalysisManager<LazyCallGraph::SCC, LazyCallGraph &>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    AnalysisManager<LazyCallGraph::SCC, LazyCallGraph &>);
+ 
+ /// The CGSCC analysis manager.
+ ///
+@@ -132,8 +132,8 @@
+             CGSCCUpdateResult &>::run(LazyCallGraph::SCC &InitialC,
+                                       CGSCCAnalysisManager &AM,
+                                       LazyCallGraph &G, CGSCCUpdateResult &UR);
+-extern template class PassManager<LazyCallGraph::SCC, CGSCCAnalysisManager,
+-                                  LazyCallGraph &, CGSCCUpdateResult &>;
++LLVM_EXTERN_TEMPLATE(class PassManager<LazyCallGraph::SCC, CGSCCAnalysisManager,
++                                  LazyCallGraph &, CGSCCUpdateResult &>);
+ 
+ /// The CGSCC pass manager.
+ ///
+@@ -205,10 +205,10 @@
+ 
+ // Ensure the \c CGSCCAnalysisManagerModuleProxy is provided as an extern
+ // template.
+-extern template class InnerAnalysisManagerProxy<CGSCCAnalysisManager, Module>;
++LLVM_EXTERN_TEMPLATE(class InnerAnalysisManagerProxy<CGSCCAnalysisManager, Module>);
+ 
+-extern template class LLVM_TEMPLATE_ABI OuterAnalysisManagerProxy<
+-    ModuleAnalysisManager, LazyCallGraph::SCC, LazyCallGraph &>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI OuterAnalysisManagerProxy<
++    ModuleAnalysisManager, LazyCallGraph::SCC, LazyCallGraph &>);
+ 
+ /// A proxy from a \c ModuleAnalysisManager to an \c SCC.
+ using ModuleAnalysisManagerCGSCCProxy =
+@@ -405,8 +405,8 @@
+   LLVM_ABI static AnalysisKey Key;
+ };
+ 
+-extern template class LLVM_TEMPLATE_ABI
+-    OuterAnalysisManagerProxy<CGSCCAnalysisManager, Function>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    OuterAnalysisManagerProxy<CGSCCAnalysisManager, Function>);
+ 
+ /// A proxy from a \c CGSCCAnalysisManager to a \c Function.
+ using CGSCCAnalysisManagerFunctionProxy =
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Analysis/DominanceFrontier.h /tmp/clang-extern-template/b/llvm/include/llvm/Analysis/DominanceFrontier.h
+--- a/llvm/include/llvm/Analysis/DominanceFrontier.h	2026-11-17 17:10:04.993758686 +0200
++++ b/llvm/include/llvm/Analysis/DominanceFrontier.h	2026-11-17 17:10:04.993758686 +0200
+@@ -126,9 +126,9 @@
+   void dump() const;
+ };
+ 
+-extern template class LLVM_TEMPLATE_ABI
+-    DominanceFrontierBase<BasicBlock, false>;
+-extern template class LLVM_TEMPLATE_ABI DominanceFrontierBase<BasicBlock, true>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    DominanceFrontierBase<BasicBlock, false>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI DominanceFrontierBase<BasicBlock, true>);
+ 
+ /// Analysis pass which computes a \c DominanceFrontier.
+ class DominanceFrontierAnalysis
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Analysis/DomTreeUpdater.h /tmp/clang-extern-template/b/llvm/include/llvm/Analysis/DomTreeUpdater.h
+--- a/llvm/include/llvm/Analysis/DomTreeUpdater.h	2026-11-17 17:10:04.989758655 +0200
++++ b/llvm/include/llvm/Analysis/DomTreeUpdater.h	2026-11-17 17:10:04.989758655 +0200
+@@ -26,8 +26,8 @@
+ class DomTreeUpdater;
+ class PostDominatorTree;
+ 
+-extern template class LLVM_TEMPLATE_ABI
+-    GenericDomTreeUpdater<DomTreeUpdater, DominatorTree, PostDominatorTree>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    GenericDomTreeUpdater<DomTreeUpdater, DominatorTree, PostDominatorTree>);
+ 
+ class DomTreeUpdater
+     : public GenericDomTreeUpdater<DomTreeUpdater, DominatorTree,
+@@ -118,16 +118,16 @@
+   bool forceFlushDeletedBB();
+ };
+ 
+-extern template LLVM_TEMPLATE_ABI void
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ GenericDomTreeUpdater<DomTreeUpdater, DominatorTree,
+-                      PostDominatorTree>::recalculate(Function &F);
++                      PostDominatorTree>::recalculate(Function &F));
+ 
+-extern template LLVM_TEMPLATE_ABI void
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ GenericDomTreeUpdater<DomTreeUpdater, DominatorTree, PostDominatorTree>::
+-    applyUpdatesImpl</*IsForward=*/true>();
+-extern template LLVM_TEMPLATE_ABI void
++    applyUpdatesImpl</*IsForward=*/true>());
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ GenericDomTreeUpdater<DomTreeUpdater, DominatorTree, PostDominatorTree>::
+-    applyUpdatesImpl</*IsForward=*/false>();
++    applyUpdatesImpl</*IsForward=*/false>());
+ } // namespace llvm
+ 
+ #endif // LLVM_ANALYSIS_DOMTREEUPDATER_H
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Analysis/LazyCallGraph.h /tmp/clang-extern-template/b/llvm/include/llvm/Analysis/LazyCallGraph.h
+--- a/llvm/include/llvm/Analysis/LazyCallGraph.h	2026-11-17 17:10:04.998758724 +0200
++++ b/llvm/include/llvm/Analysis/LazyCallGraph.h	2026-11-17 17:10:04.998758724 +0200
+@@ -1305,8 +1305,8 @@
+   LLVM_ABI PreservedAnalyses run(Module &M, ModuleAnalysisManager &AM);
+ };
+ 
+-extern template struct LLVM_TEMPLATE_ABI
+-    Any::TypeId<const LazyCallGraph::SCC *>;
++LLVM_EXTERN_TEMPLATE(struct LLVM_TEMPLATE_ABI
++    Any::TypeId<const LazyCallGraph::SCC *>);
+ } // end namespace llvm
+ 
+ #endif // LLVM_ANALYSIS_LAZYCALLGRAPH_H
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Analysis/LoopAnalysisManager.h /tmp/clang-extern-template/b/llvm/include/llvm/Analysis/LoopAnalysisManager.h
+--- a/llvm/include/llvm/Analysis/LoopAnalysisManager.h	2026-11-17 17:10:04.989758655 +0200
++++ b/llvm/include/llvm/Analysis/LoopAnalysisManager.h	2026-11-17 17:10:04.989758655 +0200
+@@ -61,10 +61,10 @@
+ };
+ 
+ /// Extern template declaration for the analysis set for this IR unit.
+-extern template class LLVM_TEMPLATE_ABI AllAnalysesOn<Loop>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI AllAnalysesOn<Loop>);
+ 
+-extern template class LLVM_TEMPLATE_ABI
+-    AnalysisManager<Loop, LoopStandardAnalysisResults &>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    AnalysisManager<Loop, LoopStandardAnalysisResults &>);
+ /// The loop analysis manager.
+ ///
+ /// See the documentation for the AnalysisManager template for detail
+@@ -146,10 +146,10 @@
+ 
+ // Ensure the \c LoopAnalysisManagerFunctionProxy is provided as an extern
+ // template.
+-extern template class InnerAnalysisManagerProxy<LoopAnalysisManager, Function>;
++LLVM_EXTERN_TEMPLATE(class InnerAnalysisManagerProxy<LoopAnalysisManager, Function>);
+ 
+-extern template class LLVM_TEMPLATE_ABI OuterAnalysisManagerProxy<
+-    FunctionAnalysisManager, Loop, LoopStandardAnalysisResults &>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI OuterAnalysisManagerProxy<
++    FunctionAnalysisManager, Loop, LoopStandardAnalysisResults &>);
+ /// A proxy from a \c FunctionAnalysisManager to a \c Loop.
+ typedef OuterAnalysisManagerProxy<FunctionAnalysisManager, Loop,
+                                   LoopStandardAnalysisResults &>
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Analysis/LoopInfo.h /tmp/clang-extern-template/b/llvm/include/llvm/Analysis/LoopInfo.h
+--- a/llvm/include/llvm/Analysis/LoopInfo.h	2026-11-17 17:10:04.988758647 +0200
++++ b/llvm/include/llvm/Analysis/LoopInfo.h	2026-11-17 17:10:04.988758647 +0200
+@@ -33,7 +33,7 @@
+ class raw_ostream;
+ 
+ // Implementation in Support/GenericLoopInfoImpl.h
+-extern template class LLVM_TEMPLATE_ABI LoopBase<BasicBlock, Loop>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI LoopBase<BasicBlock, Loop>);
+ 
+ /// Represents a single loop in the control flow graph.  Note that not all SCCs
+ /// in the CFG are necessarily loops.
+@@ -421,7 +421,7 @@
+ };
+ 
+ // Implementation in Support/GenericLoopInfoImpl.h
+-extern template class LLVM_TEMPLATE_ABI LoopInfoBase<BasicBlock, Loop>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI LoopInfoBase<BasicBlock, Loop>);
+ 
+ class LoopInfo : public LoopInfoBase<BasicBlock, Loop> {
+   typedef LoopInfoBase<BasicBlock, Loop> BaseT;
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Analysis/RegionInfo.h /tmp/clang-extern-template/b/llvm/include/llvm/Analysis/RegionInfo.h
+--- a/llvm/include/llvm/Analysis/RegionInfo.h	2026-11-17 17:10:04.992758678 +0200
++++ b/llvm/include/llvm/Analysis/RegionInfo.h	2026-11-17 17:10:04.992758678 +0200
+@@ -895,9 +895,9 @@
+   }
+ };
+ 
+-extern template class LLVM_TEMPLATE_ABI RegionBase<RegionTraits<Function>>;
+-extern template class LLVM_TEMPLATE_ABI RegionNodeBase<RegionTraits<Function>>;
+-extern template class LLVM_TEMPLATE_ABI RegionInfoBase<RegionTraits<Function>>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI RegionBase<RegionTraits<Function>>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI RegionNodeBase<RegionTraits<Function>>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI RegionInfoBase<RegionTraits<Function>>);
+ 
+ class LLVM_ABI RegionInfo : public RegionInfoBase<RegionTraits<Function>> {
+ public:
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Analysis/UniformityAnalysis.h /tmp/clang-extern-template/b/llvm/include/llvm/Analysis/UniformityAnalysis.h
+--- a/llvm/include/llvm/Analysis/UniformityAnalysis.h	2026-11-17 17:10:04.998758724 +0200
++++ b/llvm/include/llvm/Analysis/UniformityAnalysis.h	2026-11-17 17:10:04.998758724 +0200
+@@ -21,7 +21,7 @@
+ 
+ namespace llvm {
+ 
+-extern template class GenericUniformityInfo<SSAContext>;
++LLVM_EXTERN_TEMPLATE(class GenericUniformityInfo<SSAContext>);
+ using UniformityInfo = GenericUniformityInfo<SSAContext>;
+ 
+ /// Analysis pass which computes \ref UniformityInfo.
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/CodeGen/GCMetadataPrinter.h /tmp/clang-extern-template/b/llvm/include/llvm/CodeGen/GCMetadataPrinter.h
+--- a/llvm/include/llvm/CodeGen/GCMetadataPrinter.h	2026-11-17 17:10:04.872757750 +0200
++++ b/llvm/include/llvm/CodeGen/GCMetadataPrinter.h	2026-11-17 17:10:04.872757750 +0200
+@@ -34,7 +34,7 @@
+ /// defaults from Registry.
+ using GCMetadataPrinterRegistry = Registry<GCMetadataPrinter>;
+ 
+-extern template class LLVM_TEMPLATE_ABI Registry<GCMetadataPrinter>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI Registry<GCMetadataPrinter>);
+ 
+ /// GCMetadataPrinter - Emits GC metadata as assembly code.  Instances are
+ /// created, managed, and owned by the AsmPrinter.
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/CodeGen/GlobalISel/CallLowering.h /tmp/clang-extern-template/b/llvm/include/llvm/CodeGen/GlobalISel/CallLowering.h
+--- a/llvm/include/llvm/CodeGen/GlobalISel/CallLowering.h	2026-11-17 17:10:05.008758802 +0200
++++ b/llvm/include/llvm/CodeGen/GlobalISel/CallLowering.h	2026-11-17 17:10:05.008758802 +0200
+@@ -631,15 +631,15 @@
+   virtual bool isTypeIsValidForThisReturn(EVT Ty) const { return false; }
+ };
+ 
+-extern template LLVM_ABI void
++LLVM_EXTERN_TEMPLATE(LLVM_ABI void
+ CallLowering::setArgFlags<Function>(CallLowering::ArgInfo &Arg, unsigned OpIdx,
+                                     const DataLayout &DL,
+-                                    const Function &FuncInfo) const;
++                                    const Function &FuncInfo) const);
+ 
+-extern template LLVM_ABI void
++LLVM_EXTERN_TEMPLATE(LLVM_ABI void
+ CallLowering::setArgFlags<CallBase>(CallLowering::ArgInfo &Arg, unsigned OpIdx,
+                                     const DataLayout &DL,
+-                                    const CallBase &FuncInfo) const;
++                                    const CallBase &FuncInfo) const);
+ } // end namespace llvm
+ 
+ #endif // LLVM_CODEGEN_GLOBALISEL_CALLLOWERING_H
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/CodeGen/MachineDominators.h /tmp/clang-extern-template/b/llvm/include/llvm/CodeGen/MachineDominators.h
+--- a/llvm/include/llvm/CodeGen/MachineDominators.h	2026-11-17 17:10:04.885757851 +0200
++++ b/llvm/include/llvm/CodeGen/MachineDominators.h	2026-11-17 17:10:04.886757858 +0200
+@@ -32,9 +32,9 @@
+ class Module;
+ class raw_ostream;
+ 
+-extern template class LLVM_TEMPLATE_ABI DomTreeNodeBase<MachineBasicBlock>;
+-extern template class LLVM_TEMPLATE_ABI
+-    DominatorTreeBase<MachineBasicBlock, false>; // DomTree
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI DomTreeNodeBase<MachineBasicBlock>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    DominatorTreeBase<MachineBasicBlock, false>); // DomTree
+ 
+ using MachineDomTreeNode = DomTreeNodeBase<MachineBasicBlock>;
+ 
+@@ -43,24 +43,24 @@
+ using MBBUpdates = ArrayRef<llvm::cfg::Update<MachineBasicBlock *>>;
+ using MBBDomTreeGraphDiff = GraphDiff<MachineBasicBlock *, false>;
+ 
+-extern template LLVM_TEMPLATE_ABI void Calculate<MBBDomTree>(MBBDomTree &DT);
+-extern template LLVM_TEMPLATE_ABI void
+-CalculateWithUpdates<MBBDomTree>(MBBDomTree &DT, MBBUpdates U);
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void Calculate<MBBDomTree>(MBBDomTree &DT));
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
++CalculateWithUpdates<MBBDomTree>(MBBDomTree &DT, MBBUpdates U));
+ 
+-extern template LLVM_TEMPLATE_ABI void
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ InsertEdge<MBBDomTree>(MBBDomTree &DT, MachineBasicBlock *From,
+-                       MachineBasicBlock *To);
++                       MachineBasicBlock *To));
+ 
+-extern template LLVM_TEMPLATE_ABI void
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ DeleteEdge<MBBDomTree>(MBBDomTree &DT, MachineBasicBlock *From,
+-                       MachineBasicBlock *To);
++                       MachineBasicBlock *To));
+ 
+-extern template LLVM_TEMPLATE_ABI void
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ ApplyUpdates<MBBDomTree>(MBBDomTree &DT, MBBDomTreeGraphDiff &,
+-                         MBBDomTreeGraphDiff *);
++                         MBBDomTreeGraphDiff *));
+ 
+-extern template LLVM_TEMPLATE_ABI bool
+-Verify<MBBDomTree>(const MBBDomTree &DT, MBBDomTree::VerificationLevel VL);
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI bool
++Verify<MBBDomTree>(const MBBDomTree &DT, MBBDomTree::VerificationLevel VL));
+ } // namespace DomTreeBuilder
+ 
+ //===-------------------------------------
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/CodeGen/MachineDomTreeUpdater.h /tmp/clang-extern-template/b/llvm/include/llvm/CodeGen/MachineDomTreeUpdater.h
+--- a/llvm/include/llvm/CodeGen/MachineDomTreeUpdater.h	2026-11-17 17:10:04.895757928 +0200
++++ b/llvm/include/llvm/CodeGen/MachineDomTreeUpdater.h	2026-11-17 17:10:04.895757928 +0200
+@@ -23,20 +23,20 @@
+ class MachinePostDominatorTree;
+ class MachineDomTreeUpdater;
+ 
+-extern template class LLVM_TEMPLATE_ABI GenericDomTreeUpdater<
+-    MachineDomTreeUpdater, MachineDominatorTree, MachinePostDominatorTree>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI GenericDomTreeUpdater<
++    MachineDomTreeUpdater, MachineDominatorTree, MachinePostDominatorTree>);
+ 
+-extern template LLVM_TEMPLATE_ABI void
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ GenericDomTreeUpdater<MachineDomTreeUpdater, MachineDominatorTree,
+                       MachinePostDominatorTree>::recalculate(MachineFunction
+-                                                                 &MF);
++                                                                 &MF));
+ 
+-extern template LLVM_TEMPLATE_ABI void GenericDomTreeUpdater<
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void GenericDomTreeUpdater<
+     MachineDomTreeUpdater, MachineDominatorTree,
+-    MachinePostDominatorTree>::applyUpdatesImpl</*IsForward=*/true>();
+-extern template LLVM_TEMPLATE_ABI void GenericDomTreeUpdater<
++    MachinePostDominatorTree>::applyUpdatesImpl</*IsForward=*/true>());
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void GenericDomTreeUpdater<
+     MachineDomTreeUpdater, MachineDominatorTree,
+-    MachinePostDominatorTree>::applyUpdatesImpl</*IsForward=*/false>();
++    MachinePostDominatorTree>::applyUpdatesImpl</*IsForward=*/false>());
+ 
+ class MachineDomTreeUpdater
+     : public GenericDomTreeUpdater<MachineDomTreeUpdater, MachineDominatorTree,
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/CodeGen/MachineFunctionAnalysisManager.h /tmp/clang-extern-template/b/llvm/include/llvm/CodeGen/MachineFunctionAnalysisManager.h
+--- a/llvm/include/llvm/CodeGen/MachineFunctionAnalysisManager.h	2026-11-17 17:10:04.868757719 +0200
++++ b/llvm/include/llvm/CodeGen/MachineFunctionAnalysisManager.h	2026-11-17 17:10:04.869757727 +0200
+@@ -20,7 +20,7 @@
+ 
+ class MachineFunction;
+ 
+-extern template class LLVM_TEMPLATE_ABI AnalysisManager<MachineFunction>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI AnalysisManager<MachineFunction>);
+ using MachineFunctionAnalysisManager = AnalysisManager<MachineFunction>;
+ 
+ } // namespace llvm
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/CodeGen/MachineLICM.h /tmp/clang-extern-template/b/llvm/include/llvm/CodeGen/MachineLICM.h
+--- a/llvm/include/llvm/CodeGen/MachineLICM.h	2026-11-17 17:10:04.896757936 +0200
++++ b/llvm/include/llvm/CodeGen/MachineLICM.h	2026-11-17 17:10:04.896757936 +0200
+@@ -27,8 +27,8 @@
+ 
+ } // namespace llvm
+ 
+-extern template class llvm::MachineLICMBasePass<llvm::EarlyMachineLICMPass,
+-                                                true>;
+-extern template class llvm::MachineLICMBasePass<llvm::MachineLICMPass, false>;
++LLVM_EXTERN_TEMPLATE(class llvm::MachineLICMBasePass<llvm::EarlyMachineLICMPass,
++                                                true>);
++LLVM_EXTERN_TEMPLATE(class llvm::MachineLICMBasePass<llvm::MachineLICMPass, false>);
+ 
+ #endif // LLVM_CODEGEN_MACHINELICM_H
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/CodeGen/MachineLoopInfo.h /tmp/clang-extern-template/b/llvm/include/llvm/CodeGen/MachineLoopInfo.h
+--- a/llvm/include/llvm/CodeGen/MachineLoopInfo.h	2026-11-17 17:10:04.889757882 +0200
++++ b/llvm/include/llvm/CodeGen/MachineLoopInfo.h	2026-11-17 17:10:04.889757882 +0200
+@@ -42,8 +42,8 @@
+ class MachineDominatorTree;
+ // Implementation in LoopInfoImpl.h
+ class MachineLoop;
+-extern template class LLVM_TEMPLATE_ABI
+-    LoopBase<MachineBasicBlock, MachineLoop>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    LoopBase<MachineBasicBlock, MachineLoop>);
+ 
+ class MachineLoop : public LoopBase<MachineBasicBlock, MachineLoop> {
+ public:
+@@ -103,8 +103,8 @@
+ };
+ 
+ // Implementation in LoopInfoImpl.h
+-extern template class LLVM_TEMPLATE_ABI
+-    LoopInfoBase<MachineBasicBlock, MachineLoop>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    LoopInfoBase<MachineBasicBlock, MachineLoop>);
+ 
+ class MachineLoopInfo : public LoopInfoBase<MachineBasicBlock, MachineLoop> {
+   friend class LoopBase<MachineBasicBlock, MachineLoop>;
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/CodeGen/MachinePassManager.h /tmp/clang-extern-template/b/llvm/include/llvm/CodeGen/MachinePassManager.h
+--- a/llvm/include/llvm/CodeGen/MachinePassManager.h	2026-11-17 17:10:04.875757773 +0200
++++ b/llvm/include/llvm/CodeGen/MachinePassManager.h	2026-11-17 17:10:04.875757773 +0200
+@@ -108,8 +108,8 @@
+ LLVM_ABI bool MachineFunctionAnalysisManagerModuleProxy::Result::invalidate(
+     Module &M, const PreservedAnalyses &PA,
+     ModuleAnalysisManager::Invalidator &Inv);
+-extern template class InnerAnalysisManagerProxy<MachineFunctionAnalysisManager,
+-                                                Module>;
++LLVM_EXTERN_TEMPLATE(class InnerAnalysisManagerProxy<MachineFunctionAnalysisManager,
++                                                Module>);
+ using MachineFunctionAnalysisManagerFunctionProxy =
+     InnerAnalysisManagerProxy<MachineFunctionAnalysisManager, Function>;
+ 
+@@ -117,11 +117,11 @@
+ LLVM_ABI bool MachineFunctionAnalysisManagerFunctionProxy::Result::invalidate(
+     Function &F, const PreservedAnalyses &PA,
+     FunctionAnalysisManager::Invalidator &Inv);
+-extern template class InnerAnalysisManagerProxy<MachineFunctionAnalysisManager,
+-                                                Function>;
++LLVM_EXTERN_TEMPLATE(class InnerAnalysisManagerProxy<MachineFunctionAnalysisManager,
++                                                Function>);
+ 
+-extern template class LLVM_TEMPLATE_ABI
+-    OuterAnalysisManagerProxy<ModuleAnalysisManager, MachineFunction>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    OuterAnalysisManagerProxy<ModuleAnalysisManager, MachineFunction>);
+ /// Provide the \c ModuleAnalysisManager to \c Function proxy.
+ using ModuleAnalysisManagerMachineFunctionProxy =
+     OuterAnalysisManagerProxy<ModuleAnalysisManager, MachineFunction>;
+@@ -223,7 +223,7 @@
+ template <>
+ LLVM_ABI PreservedAnalyses PassManager<MachineFunction>::run(
+     MachineFunction &, AnalysisManager<MachineFunction> &);
+-extern template class PassManager<MachineFunction>;
++LLVM_EXTERN_TEMPLATE(class PassManager<MachineFunction>);
+ 
+ /// Convenience typedef for a pass manager over functions.
+ using MachineFunctionPassManager = PassManager<MachineFunction>;
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/CodeGen/MachinePostDominators.h /tmp/clang-extern-template/b/llvm/include/llvm/CodeGen/MachinePostDominators.h
+--- a/llvm/include/llvm/CodeGen/MachinePostDominators.h	2026-11-17 17:10:04.878757797 +0200
++++ b/llvm/include/llvm/CodeGen/MachinePostDominators.h	2026-11-17 17:10:04.878757797 +0200
+@@ -19,27 +19,27 @@
+ 
+ namespace llvm {
+ 
+-extern template class LLVM_TEMPLATE_ABI
+-    DominatorTreeBase<MachineBasicBlock, true>; // PostDomTree
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    DominatorTreeBase<MachineBasicBlock, true>); // PostDomTree
+ 
+ namespace DomTreeBuilder {
+ using MBBPostDomTree = PostDomTreeBase<MachineBasicBlock>;
+ using MBBPostDomTreeGraphDiff = GraphDiff<MachineBasicBlock *, true>;
+ 
+-extern template LLVM_TEMPLATE_ABI void
+-Calculate<MBBPostDomTree>(MBBPostDomTree &DT);
+-extern template LLVM_TEMPLATE_ABI void
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
++Calculate<MBBPostDomTree>(MBBPostDomTree &DT));
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ InsertEdge<MBBPostDomTree>(MBBPostDomTree &DT, MachineBasicBlock *From,
+-                           MachineBasicBlock *To);
+-extern template LLVM_TEMPLATE_ABI void
++                           MachineBasicBlock *To));
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ DeleteEdge<MBBPostDomTree>(MBBPostDomTree &DT, MachineBasicBlock *From,
+-                           MachineBasicBlock *To);
+-extern template LLVM_TEMPLATE_ABI void
++                           MachineBasicBlock *To));
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ ApplyUpdates<MBBPostDomTree>(MBBPostDomTree &DT, MBBPostDomTreeGraphDiff &,
+-                             MBBPostDomTreeGraphDiff *);
+-extern template LLVM_TEMPLATE_ABI bool
++                             MBBPostDomTreeGraphDiff *));
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI bool
+ Verify<MBBPostDomTree>(const MBBPostDomTree &DT,
+-                       MBBPostDomTree::VerificationLevel VL);
++                       MBBPostDomTree::VerificationLevel VL));
+ } // namespace DomTreeBuilder
+ 
+ ///
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/CodeGen/MachineRegionInfo.h /tmp/clang-extern-template/b/llvm/include/llvm/CodeGen/MachineRegionInfo.h
+--- a/llvm/include/llvm/CodeGen/MachineRegionInfo.h	2026-11-17 17:10:04.893757913 +0200
++++ b/llvm/include/llvm/CodeGen/MachineRegionInfo.h	2026-11-17 17:10:04.893757913 +0200
+@@ -213,9 +213,9 @@
+   }
+ };
+ 
+-extern template class RegionBase<RegionTraits<MachineFunction>>;
+-extern template class RegionNodeBase<RegionTraits<MachineFunction>>;
+-extern template class RegionInfoBase<RegionTraits<MachineFunction>>;
++LLVM_EXTERN_TEMPLATE(class RegionBase<RegionTraits<MachineFunction>>);
++LLVM_EXTERN_TEMPLATE(class RegionNodeBase<RegionTraits<MachineFunction>>);
++LLVM_EXTERN_TEMPLATE(class RegionInfoBase<RegionTraits<MachineFunction>>);
+ 
+ } // end namespace llvm
+ 
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/CodeGen/MachineUniformityAnalysis.h /tmp/clang-extern-template/b/llvm/include/llvm/CodeGen/MachineUniformityAnalysis.h
+--- a/llvm/include/llvm/CodeGen/MachineUniformityAnalysis.h	2026-11-17 17:10:04.881757820 +0200
++++ b/llvm/include/llvm/CodeGen/MachineUniformityAnalysis.h	2026-11-17 17:10:04.881757820 +0200
+@@ -22,7 +22,7 @@
+ 
+ namespace llvm {
+ 
+-extern template class GenericUniformityInfo<MachineSSAContext>;
++LLVM_EXTERN_TEMPLATE(class GenericUniformityInfo<MachineSSAContext>);
+ using MachineUniformityInfo = GenericUniformityInfo<MachineSSAContext>;
+ 
+ /// \brief Compute uniformity information for a Machine IR function.
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/CodeGen/TailDuplication.h /tmp/clang-extern-template/b/llvm/include/llvm/CodeGen/TailDuplication.h
+--- a/llvm/include/llvm/CodeGen/TailDuplication.h	2026-11-17 17:10:04.890757889 +0200
++++ b/llvm/include/llvm/CodeGen/TailDuplication.h	2026-11-17 17:10:04.890757889 +0200
+@@ -38,9 +38,9 @@
+ 
+ } // namespace llvm
+ 
+-extern template class llvm::TailDuplicatePassBase<llvm::EarlyTailDuplicatePass,
+-                                                  true>;
+-extern template class llvm::TailDuplicatePassBase<llvm::TailDuplicatePass,
+-                                                  false>;
++LLVM_EXTERN_TEMPLATE(class llvm::TailDuplicatePassBase<llvm::EarlyTailDuplicatePass,
++                                                  true>);
++LLVM_EXTERN_TEMPLATE(class llvm::TailDuplicatePassBase<llvm::TailDuplicatePass,
++                                                  false>);
+ 
+ #endif // LLVM_CODEGEN_TAILDUPLICATIONPASS_H
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/IR/Analysis.h /tmp/clang-extern-template/b/llvm/include/llvm/IR/Analysis.h
+--- a/llvm/include/llvm/IR/Analysis.h	2026-11-17 17:10:04.963758454 +0200
++++ b/llvm/include/llvm/IR/Analysis.h	2026-11-17 17:10:04.963758454 +0200
+@@ -57,8 +57,8 @@
+ 
+ template <typename IRUnitT> AnalysisSetKey AllAnalysesOn<IRUnitT>::SetKey;
+ 
+-extern template class LLVM_TEMPLATE_ABI AllAnalysesOn<Module>;
+-extern template class LLVM_TEMPLATE_ABI AllAnalysesOn<Function>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI AllAnalysesOn<Module>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI AllAnalysesOn<Function>);
+ 
+ /// Represents analyses that only rely on functions' control flow.
+ ///
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/IR/DebugProgramInstruction.h /tmp/clang-extern-template/b/llvm/include/llvm/IR/DebugProgramInstruction.h
+--- a/llvm/include/llvm/IR/DebugProgramInstruction.h	2026-11-17 17:10:04.968758492 +0200
++++ b/llvm/include/llvm/IR/DebugProgramInstruction.h	2026-11-17 17:10:04.968758492 +0200
+@@ -118,9 +118,9 @@
+   }
+ };
+ 
+-extern template class LLVM_TEMPLATE_ABI DbgRecordParamRef<DIExpression>;
+-extern template class LLVM_TEMPLATE_ABI DbgRecordParamRef<DILabel>;
+-extern template class LLVM_TEMPLATE_ABI DbgRecordParamRef<DILocalVariable>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI DbgRecordParamRef<DIExpression>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI DbgRecordParamRef<DILabel>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI DbgRecordParamRef<DILocalVariable>);
+ 
+ /// Base class for non-instruction debug metadata records that have positions
+ /// within IR. Features various methods copied across from the Instruction
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/IR/Dominators.h /tmp/clang-extern-template/b/llvm/include/llvm/IR/Dominators.h
+--- a/llvm/include/llvm/IR/Dominators.h	2026-11-17 17:10:04.965758469 +0200
++++ b/llvm/include/llvm/IR/Dominators.h	2026-11-17 17:10:04.965758469 +0200
+@@ -43,13 +43,13 @@
+ class raw_ostream;
+ template <class GraphType> struct GraphTraits;
+ 
+-extern template class LLVM_TEMPLATE_ABI DomTreeNodeBase<BasicBlock>;
+-extern template class LLVM_TEMPLATE_ABI
+-    DominatorTreeBase<BasicBlock, false>; // DomTree
+-extern template class LLVM_TEMPLATE_ABI
+-    DominatorTreeBase<BasicBlock, true>; // PostDomTree
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI DomTreeNodeBase<BasicBlock>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    DominatorTreeBase<BasicBlock, false>); // DomTree
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    DominatorTreeBase<BasicBlock, true>); // PostDomTree
+ 
+-extern template class cfg::Update<BasicBlock *>;
++LLVM_EXTERN_TEMPLATE(class cfg::Update<BasicBlock *>);
+ 
+ namespace DomTreeBuilder {
+ using BBDomTree = DomTreeBase<BasicBlock>;
+@@ -60,35 +60,35 @@
+ using BBDomTreeGraphDiff = GraphDiff<BasicBlock *, false>;
+ using BBPostDomTreeGraphDiff = GraphDiff<BasicBlock *, true>;
+ 
+-extern template LLVM_TEMPLATE_ABI void Calculate<BBDomTree>(BBDomTree &DT);
+-extern template LLVM_TEMPLATE_ABI void
+-CalculateWithUpdates<BBDomTree>(BBDomTree &DT, BBUpdates U);
+-
+-extern template LLVM_TEMPLATE_ABI void
+-Calculate<BBPostDomTree>(BBPostDomTree &DT);
+-
+-extern template LLVM_TEMPLATE_ABI void
+-InsertEdge<BBDomTree>(BBDomTree &DT, BasicBlock *From, BasicBlock *To);
+-extern template LLVM_TEMPLATE_ABI void
+-InsertEdge<BBPostDomTree>(BBPostDomTree &DT, BasicBlock *From, BasicBlock *To);
+-
+-extern template LLVM_TEMPLATE_ABI void
+-DeleteEdge<BBDomTree>(BBDomTree &DT, BasicBlock *From, BasicBlock *To);
+-extern template LLVM_TEMPLATE_ABI void
+-DeleteEdge<BBPostDomTree>(BBPostDomTree &DT, BasicBlock *From, BasicBlock *To);
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void Calculate<BBDomTree>(BBDomTree &DT));
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
++CalculateWithUpdates<BBDomTree>(BBDomTree &DT, BBUpdates U));
++
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
++Calculate<BBPostDomTree>(BBPostDomTree &DT));
++
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
++InsertEdge<BBDomTree>(BBDomTree &DT, BasicBlock *From, BasicBlock *To));
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
++InsertEdge<BBPostDomTree>(BBPostDomTree &DT, BasicBlock *From, BasicBlock *To));
++
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
++DeleteEdge<BBDomTree>(BBDomTree &DT, BasicBlock *From, BasicBlock *To));
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
++DeleteEdge<BBPostDomTree>(BBPostDomTree &DT, BasicBlock *From, BasicBlock *To));
+ 
+-extern template LLVM_TEMPLATE_ABI void
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ ApplyUpdates<BBDomTree>(BBDomTree &DT, BBDomTreeGraphDiff &,
+-                        BBDomTreeGraphDiff *);
+-extern template LLVM_TEMPLATE_ABI void
++                        BBDomTreeGraphDiff *));
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ ApplyUpdates<BBPostDomTree>(BBPostDomTree &DT, BBPostDomTreeGraphDiff &,
+-                            BBPostDomTreeGraphDiff *);
++                            BBPostDomTreeGraphDiff *));
+ 
+-extern template LLVM_TEMPLATE_ABI bool
+-Verify<BBDomTree>(const BBDomTree &DT, BBDomTree::VerificationLevel VL);
+-extern template LLVM_TEMPLATE_ABI bool
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI bool
++Verify<BBDomTree>(const BBDomTree &DT, BBDomTree::VerificationLevel VL));
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI bool
+ Verify<BBPostDomTree>(const BBPostDomTree &DT,
+-                      BBPostDomTree::VerificationLevel VL);
++                      BBPostDomTree::VerificationLevel VL));
+ }  // namespace DomTreeBuilder
+ 
+ using DomTreeNode = DomTreeNodeBase<BasicBlock>;
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/IR/GCStrategy.h /tmp/clang-extern-template/b/llvm/include/llvm/IR/GCStrategy.h
+--- a/llvm/include/llvm/IR/GCStrategy.h	2026-11-17 17:10:04.964758461 +0200
++++ b/llvm/include/llvm/IR/GCStrategy.h	2026-11-17 17:10:04.964758461 +0200
+@@ -143,7 +143,7 @@
+ /// GCMetadataPrinterRegistery as well.
+ using GCRegistry = Registry<GCStrategy>;
+ 
+-extern template class LLVM_TEMPLATE_ABI Registry<GCStrategy>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI Registry<GCStrategy>);
+ 
+ /// Lookup the GCStrategy object associated with the given gc name.
+ LLVM_ABI std::unique_ptr<GCStrategy> getGCStrategy(const StringRef Name);
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/IR/PassInstrumentation.h /tmp/clang-extern-template/b/llvm/include/llvm/IR/PassInstrumentation.h
+--- a/llvm/include/llvm/IR/PassInstrumentation.h	2026-11-17 17:10:04.960758431 +0200
++++ b/llvm/include/llvm/IR/PassInstrumentation.h	2026-11-17 17:10:04.960758431 +0200
+@@ -65,9 +65,9 @@
+ class Loop;
+ class Function;
+ 
+-extern template struct LLVM_TEMPLATE_ABI Any::TypeId<const Module *>;
+-extern template struct LLVM_TEMPLATE_ABI Any::TypeId<const Function *>;
+-extern template struct LLVM_TEMPLATE_ABI Any::TypeId<const Loop *>;
++LLVM_EXTERN_TEMPLATE(struct LLVM_TEMPLATE_ABI Any::TypeId<const Module *>);
++LLVM_EXTERN_TEMPLATE(struct LLVM_TEMPLATE_ABI Any::TypeId<const Function *>);
++LLVM_EXTERN_TEMPLATE(struct LLVM_TEMPLATE_ABI Any::TypeId<const Loop *>);
+ 
+ /// This class manages callbacks registration, as well as provides a way for
+ /// PassInstrumentation to pass control to the registered callbacks.
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/IR/PassManager.h /tmp/clang-extern-template/b/llvm/include/llvm/IR/PassManager.h
+--- a/llvm/include/llvm/IR/PassManager.h	2026-11-17 17:10:04.973758531 +0200
++++ b/llvm/include/llvm/IR/PassManager.h	2026-11-17 17:10:04.973758531 +0200
+@@ -255,7 +255,7 @@
+ LLVM_ABI void printIRUnitNameForStackTrace<Module>(raw_ostream &OS,
+                                                    const Module &IR);
+ 
+-extern template class LLVM_TEMPLATE_ABI PassManager<Module>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI PassManager<Module>);
+ 
+ /// Convenience typedef for a pass manager over modules.
+ using ModulePassManager = PassManager<Module>;
+@@ -264,7 +264,7 @@
+ LLVM_ABI void printIRUnitNameForStackTrace<Function>(raw_ostream &OS,
+                                                      const Function &IR);
+ 
+-extern template class LLVM_TEMPLATE_ABI PassManager<Function>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI PassManager<Function>);
+ 
+ /// Convenience typedef for a pass manager over functions.
+ using FunctionPassManager = PassManager<Function>;
+@@ -575,12 +575,12 @@
+   AnalysisResultMapT AnalysisResults;
+ };
+ 
+-extern template class LLVM_TEMPLATE_ABI AnalysisManager<Module>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI AnalysisManager<Module>);
+ 
+ /// Convenience typedef for the Module analysis manager.
+ using ModuleAnalysisManager = AnalysisManager<Module>;
+ 
+-extern template class LLVM_TEMPLATE_ABI AnalysisManager<Function>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI AnalysisManager<Function>);
+ 
+ /// Convenience typedef for the Function analysis manager.
+ using FunctionAnalysisManager = AnalysisManager<Function>;
+@@ -702,8 +702,8 @@
+ 
+ // Ensure the \c FunctionAnalysisManagerModuleProxy is provided as an extern
+ // template.
+-extern template class InnerAnalysisManagerProxy<FunctionAnalysisManager,
+-                                                Module>;
++LLVM_EXTERN_TEMPLATE(class InnerAnalysisManagerProxy<FunctionAnalysisManager,
++                                                Module>);
+ 
+ /// An analysis over an "inner" IR unit that provides access to an
+ /// analysis manager over a "outer" IR unit.  The inner unit must be contained
+@@ -841,8 +841,8 @@
+ AnalysisKey
+     OuterAnalysisManagerProxy<AnalysisManagerT, IRUnitT, ExtraArgTs...>::Key;
+ 
+-extern template class LLVM_TEMPLATE_ABI
+-    OuterAnalysisManagerProxy<ModuleAnalysisManager, Function>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    OuterAnalysisManagerProxy<ModuleAnalysisManager, Function>);
+ /// Provide the \c ModuleAnalysisManager to \c Function proxy.
+ using ModuleAnalysisManagerFunctionProxy =
+     OuterAnalysisManagerProxy<ModuleAnalysisManager, Function>;
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/IR/SymbolTableListTraits.h /tmp/clang-extern-template/b/llvm/include/llvm/IR/SymbolTableListTraits.h
+--- a/llvm/include/llvm/IR/SymbolTableListTraits.h	2026-11-17 17:10:04.961758438 +0200
++++ b/llvm/include/llvm/IR/SymbolTableListTraits.h	2026-11-17 17:10:04.961758438 +0200
+@@ -110,11 +110,11 @@
+ // The SymbolTableListTraits template is explicitly instantiated for the
+ // following data types, so add extern template statements to prevent implicit
+ // instantiation.
+-extern template class LLVM_TEMPLATE_ABI SymbolTableListTraits<BasicBlock>;
+-extern template class LLVM_TEMPLATE_ABI SymbolTableListTraits<Function>;
+-extern template class LLVM_TEMPLATE_ABI SymbolTableListTraits<GlobalAlias>;
+-extern template class LLVM_TEMPLATE_ABI SymbolTableListTraits<GlobalIFunc>;
+-extern template class LLVM_TEMPLATE_ABI SymbolTableListTraits<GlobalVariable>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI SymbolTableListTraits<BasicBlock>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI SymbolTableListTraits<Function>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI SymbolTableListTraits<GlobalAlias>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI SymbolTableListTraits<GlobalIFunc>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI SymbolTableListTraits<GlobalVariable>);
+ 
+ /// List that automatically updates parent links and symbol tables.
+ ///
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Object/ELF.h /tmp/clang-extern-template/b/llvm/include/llvm/Object/ELF.h
+--- a/llvm/include/llvm/Object/ELF.h	2026-11-17 17:10:04.865757696 +0200
++++ b/llvm/include/llvm/Object/ELF.h	2026-11-17 17:10:04.866757704 +0200
+@@ -1482,10 +1482,10 @@
+   return H;
+ }
+ 
+-extern template class LLVM_TEMPLATE_ABI llvm::object::ELFFile<ELF32LE>;
+-extern template class LLVM_TEMPLATE_ABI llvm::object::ELFFile<ELF32BE>;
+-extern template class LLVM_TEMPLATE_ABI llvm::object::ELFFile<ELF64LE>;
+-extern template class LLVM_TEMPLATE_ABI llvm::object::ELFFile<ELF64BE>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI llvm::object::ELFFile<ELF32LE>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI llvm::object::ELFFile<ELF32BE>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI llvm::object::ELFFile<ELF64LE>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI llvm::object::ELFFile<ELF64BE>);
+ 
+ } // end namespace object
+ } // end namespace llvm
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Object/SFrameParser.h /tmp/clang-extern-template/b/llvm/include/llvm/Object/SFrameParser.h
+--- a/llvm/include/llvm/Object/SFrameParser.h	2026-11-17 17:10:04.842757518 +0200
++++ b/llvm/include/llvm/Object/SFrameParser.h	2026-11-17 17:10:04.842757518 +0200
+@@ -111,8 +111,8 @@
+   FrameRowEntry FRE;
+ };
+ 
+-extern template class LLVM_TEMPLATE_ABI SFrameParser<endianness::big>;
+-extern template class LLVM_TEMPLATE_ABI SFrameParser<endianness::little>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI SFrameParser<endianness::big>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI SFrameParser<endianness::little>);
+ 
+ } // end namespace object
+ } // end namespace llvm
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Object/XCOFFObjectFile.h /tmp/clang-extern-template/b/llvm/include/llvm/Object/XCOFFObjectFile.h
+--- a/llvm/include/llvm/Object/XCOFFObjectFile.h	2026-11-17 17:10:04.851757588 +0200
++++ b/llvm/include/llvm/Object/XCOFFObjectFile.h	2026-11-17 17:10:04.851757588 +0200
+@@ -176,10 +176,10 @@
+ // Explicit extern template declarations.
+ struct XCOFFSectionHeader32;
+ struct XCOFFSectionHeader64;
+-extern template struct LLVM_TEMPLATE_ABI
+-    XCOFFSectionHeader<XCOFFSectionHeader32>;
+-extern template struct LLVM_TEMPLATE_ABI
+-    XCOFFSectionHeader<XCOFFSectionHeader64>;
++LLVM_EXTERN_TEMPLATE(struct LLVM_TEMPLATE_ABI
++    XCOFFSectionHeader<XCOFFSectionHeader32>);
++LLVM_EXTERN_TEMPLATE(struct LLVM_TEMPLATE_ABI
++    XCOFFSectionHeader<XCOFFSectionHeader64>);
+ 
+ struct XCOFFSectionHeader32 : XCOFFSectionHeader<XCOFFSectionHeader32> {
+   char Name[XCOFF::NameSize];
+@@ -320,10 +320,10 @@
+ typedef ExceptionSectionEntry<support::ubig64_t> ExceptionSectionEntry64;
+ 
+ // Explicit extern template declarations.
+-extern template struct LLVM_TEMPLATE_ABI
+-    ExceptionSectionEntry<support::ubig32_t>;
+-extern template struct LLVM_TEMPLATE_ABI
+-    ExceptionSectionEntry<support::ubig64_t>;
++LLVM_EXTERN_TEMPLATE(struct LLVM_TEMPLATE_ABI
++    ExceptionSectionEntry<support::ubig32_t>);
++LLVM_EXTERN_TEMPLATE(struct LLVM_TEMPLATE_ABI
++    ExceptionSectionEntry<support::ubig64_t>);
+ 
+ struct XCOFFStringTable {
+   uint32_t Size;
+@@ -525,10 +525,10 @@
+   uint8_t getRelocatedLength() const;
+ };
+ 
+-extern template struct LLVM_TEMPLATE_ABI
+-    XCOFFRelocation<llvm::support::ubig32_t>;
+-extern template struct LLVM_TEMPLATE_ABI
+-    XCOFFRelocation<llvm::support::ubig64_t>;
++LLVM_EXTERN_TEMPLATE(struct LLVM_TEMPLATE_ABI
++    XCOFFRelocation<llvm::support::ubig32_t>);
++LLVM_EXTERN_TEMPLATE(struct LLVM_TEMPLATE_ABI
++    XCOFFRelocation<llvm::support::ubig64_t>);
+ 
+ struct XCOFFRelocation32 : XCOFFRelocation<llvm::support::ubig32_t> {};
+ struct XCOFFRelocation64 : XCOFFRelocation<llvm::support::ubig64_t> {};
+@@ -782,12 +782,12 @@
+   uint8_t NumberOfAuxEntries;
+ };
+ 
+-extern template LLVM_TEMPLATE_ABI Expected<ArrayRef<XCOFFRelocation32>>
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI Expected<ArrayRef<XCOFFRelocation32>>
+ XCOFFObjectFile::relocations<XCOFFSectionHeader32, XCOFFRelocation32>(
+-    const XCOFFSectionHeader32 &Sec) const;
+-extern template LLVM_TEMPLATE_ABI Expected<ArrayRef<XCOFFRelocation64>>
++    const XCOFFSectionHeader32 &Sec) const);
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI Expected<ArrayRef<XCOFFRelocation64>>
+ XCOFFObjectFile::relocations<XCOFFSectionHeader64, XCOFFRelocation64>(
+-    const XCOFFSectionHeader64 &Sec) const;
++    const XCOFFSectionHeader64 &Sec) const);
+ 
+ class XCOFFSymbolRef : public SymbolRef {
+ public:
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Passes/StandardInstrumentations.h /tmp/clang-extern-template/b/llvm/include/llvm/Passes/StandardInstrumentations.h
+--- a/llvm/include/llvm/Passes/StandardInstrumentations.h	2026-11-17 17:10:04.903757990 +0200
++++ b/llvm/include/llvm/Passes/StandardInstrumentations.h	2026-11-17 17:10:04.904757998 +0200
+@@ -629,10 +629,10 @@
+   TimePassesHandler &getTimePasses() { return TimePasses; }
+ };
+ 
+-extern template class BlockDataT<EmptyData>;
+-extern template class FuncDataT<EmptyData>;
+-extern template class IRDataT<EmptyData>;
+-extern template class IRComparer<EmptyData>;
++LLVM_EXTERN_TEMPLATE(class BlockDataT<EmptyData>);
++LLVM_EXTERN_TEMPLATE(class FuncDataT<EmptyData>);
++LLVM_EXTERN_TEMPLATE(class IRDataT<EmptyData>);
++LLVM_EXTERN_TEMPLATE(class IRComparer<EmptyData>);
+ 
+ } // namespace llvm
+ 
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/ProfileData/MemProfRadixTree.h /tmp/clang-extern-template/b/llvm/include/llvm/ProfileData/MemProfRadixTree.h
+--- a/llvm/include/llvm/ProfileData/MemProfRadixTree.h	2026-11-17 17:10:04.838757488 +0200
++++ b/llvm/include/llvm/ProfileData/MemProfRadixTree.h	2026-11-17 17:10:04.838757488 +0200
+@@ -359,9 +359,9 @@
+ };
+ 
+ // Defined in MemProfRadixTree.cpp
+-extern template class LLVM_TEMPLATE_ABI CallStackRadixTreeBuilder<FrameId>;
+-extern template class LLVM_TEMPLATE_ABI
+-    CallStackRadixTreeBuilder<LinearFrameId>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI CallStackRadixTreeBuilder<FrameId>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI
++    CallStackRadixTreeBuilder<LinearFrameId>);
+ 
+ } // namespace memprof
+ } // namespace llvm
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/SandboxIR/Constant.h /tmp/clang-extern-template/b/llvm/include/llvm/SandboxIR/Constant.h
+--- a/llvm/include/llvm/SandboxIR/Constant.h	2026-11-17 17:10:04.956758400 +0200
++++ b/llvm/include/llvm/SandboxIR/Constant.h	2026-11-17 17:10:04.957758407 +0200
+@@ -1064,14 +1064,14 @@
+ };
+ 
+ // Explicit instantiations.
+-extern template class LLVM_TEMPLATE_ABI GlobalWithNodeAPI<
+-    GlobalIFunc, llvm::GlobalIFunc, GlobalObject, llvm::GlobalObject>;
+-extern template class LLVM_TEMPLATE_ABI GlobalWithNodeAPI<
+-    Function, llvm::Function, GlobalObject, llvm::GlobalObject>;
+-extern template class LLVM_TEMPLATE_ABI GlobalWithNodeAPI<
+-    GlobalVariable, llvm::GlobalVariable, GlobalObject, llvm::GlobalObject>;
+-extern template class LLVM_TEMPLATE_ABI GlobalWithNodeAPI<
+-    GlobalAlias, llvm::GlobalAlias, GlobalValue, llvm::GlobalValue>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI GlobalWithNodeAPI<
++    GlobalIFunc, llvm::GlobalIFunc, GlobalObject, llvm::GlobalObject>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI GlobalWithNodeAPI<
++    Function, llvm::Function, GlobalObject, llvm::GlobalObject>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI GlobalWithNodeAPI<
++    GlobalVariable, llvm::GlobalVariable, GlobalObject, llvm::GlobalObject>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI GlobalWithNodeAPI<
++    GlobalAlias, llvm::GlobalAlias, GlobalValue, llvm::GlobalValue>);
+ 
+ class GlobalIFunc final
+     : public GlobalWithNodeAPI<GlobalIFunc, llvm::GlobalIFunc, GlobalObject,
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Support/CommandLine.h /tmp/clang-extern-template/b/llvm/include/llvm/Support/CommandLine.h
+--- a/llvm/include/llvm/Support/CommandLine.h	2026-11-17 17:10:04.926758168 +0200
++++ b/llvm/include/llvm/Support/CommandLine.h	2026-11-17 17:10:04.926758168 +0200
+@@ -937,7 +937,7 @@
+ 
+ //--------------------------------------------------
+ 
+-extern template class LLVM_TEMPLATE_ABI basic_parser<bool>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI basic_parser<bool>);
+ 
+ template <> class LLVM_ABI parser<bool> : public basic_parser<bool> {
+ public:
+@@ -964,7 +964,7 @@
+ 
+ //--------------------------------------------------
+ 
+-extern template class LLVM_TEMPLATE_ABI basic_parser<boolOrDefault>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI basic_parser<boolOrDefault>);
+ 
+ template <>
+ class LLVM_ABI parser<boolOrDefault> : public basic_parser<boolOrDefault> {
+@@ -990,7 +990,7 @@
+ 
+ //--------------------------------------------------
+ 
+-extern template class LLVM_TEMPLATE_ABI basic_parser<int>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI basic_parser<int>);
+ 
+ template <> class LLVM_ABI parser<int> : public basic_parser<int> {
+ public:
+@@ -1011,7 +1011,7 @@
+ 
+ //--------------------------------------------------
+ 
+-extern template class LLVM_TEMPLATE_ABI basic_parser<long>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI basic_parser<long>);
+ 
+ template <> class LLVM_ABI parser<long> final : public basic_parser<long> {
+ public:
+@@ -1032,7 +1032,7 @@
+ 
+ //--------------------------------------------------
+ 
+-extern template class LLVM_TEMPLATE_ABI basic_parser<long long>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI basic_parser<long long>);
+ 
+ template <> class LLVM_ABI parser<long long> : public basic_parser<long long> {
+ public:
+@@ -1053,7 +1053,7 @@
+ 
+ //--------------------------------------------------
+ 
+-extern template class LLVM_TEMPLATE_ABI basic_parser<unsigned>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI basic_parser<unsigned>);
+ 
+ template <> class LLVM_ABI parser<unsigned> : public basic_parser<unsigned> {
+ public:
+@@ -1074,7 +1074,7 @@
+ 
+ //--------------------------------------------------
+ 
+-extern template class LLVM_TEMPLATE_ABI basic_parser<unsigned long>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI basic_parser<unsigned long>);
+ 
+ template <>
+ class LLVM_ABI parser<unsigned long> final
+@@ -1097,7 +1097,7 @@
+ 
+ //--------------------------------------------------
+ 
+-extern template class LLVM_TEMPLATE_ABI basic_parser<unsigned long long>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI basic_parser<unsigned long long>);
+ 
+ template <>
+ class LLVM_ABI parser<unsigned long long>
+@@ -1121,7 +1121,7 @@
+ 
+ //--------------------------------------------------
+ 
+-extern template class LLVM_TEMPLATE_ABI basic_parser<double>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI basic_parser<double>);
+ 
+ template <> class LLVM_ABI parser<double> : public basic_parser<double> {
+ public:
+@@ -1142,7 +1142,7 @@
+ 
+ //--------------------------------------------------
+ 
+-extern template class LLVM_TEMPLATE_ABI basic_parser<float>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI basic_parser<float>);
+ 
+ template <> class LLVM_ABI parser<float> : public basic_parser<float> {
+ public:
+@@ -1163,7 +1163,7 @@
+ 
+ //--------------------------------------------------
+ 
+-extern template class LLVM_TEMPLATE_ABI basic_parser<std::string>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI basic_parser<std::string>);
+ 
+ template <>
+ class LLVM_ABI parser<std::string> : public basic_parser<std::string> {
+@@ -1213,7 +1213,7 @@
+ 
+ //--------------------------------------------------
+ 
+-extern template class LLVM_TEMPLATE_ABI basic_parser<char>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI basic_parser<char>);
+ 
+ template <> class LLVM_ABI parser<char> : public basic_parser<char> {
+ public:
+@@ -1237,7 +1237,7 @@
+ 
+ //--------------------------------------------------
+ 
+-extern template class LLVM_TEMPLATE_ABI basic_parser<ElementCount>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI basic_parser<ElementCount>);
+ 
+ template <>
+ class LLVM_ABI parser<ElementCount> : public basic_parser<ElementCount> {
+@@ -1568,13 +1568,13 @@
+ // exporting opt<std::string>, MSVC implicitly exports symbols for
+ // std::basic_string through transitive inheritance via std::string. These
+ // symbols may appear in clients, leading to duplicate symbol conflicts.
+-extern template class LLVM_TEMPLATE_ABI opt<std::string>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI opt<std::string>);
+ #endif
+ 
+-extern template class LLVM_TEMPLATE_ABI opt<unsigned>;
+-extern template class LLVM_TEMPLATE_ABI opt<int>;
+-extern template class LLVM_TEMPLATE_ABI opt<char>;
+-extern template class LLVM_TEMPLATE_ABI opt<bool>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI opt<unsigned>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI opt<int>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI opt<char>);
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI opt<bool>);
+ 
+ //===----------------------------------------------------------------------===//
+ // Default storage class definition: external storage.  This implementation
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Support/Compiler.h /tmp/clang-extern-template/b/llvm/include/llvm/Support/Compiler.h
+--- a/llvm/include/llvm/Support/Compiler.h	2026-11-17 17:10:05.051759134 +0200
++++ b/llvm/include/llvm/Support/Compiler.h	2026-11-17 17:10:05.051759134 +0200
+@@ -232,6 +232,14 @@
+ #define LLVM_ABI_FOR_TEST LLVM_ABI
+ #endif
+ 
++// GCC does not export an inline member of an explicit template instantiation.
++// Without extern template the caller compiles that member from the header.
++#if defined(__MINGW32__) && !defined(__clang__) && !defined(LLVM_EXPORTS)
++#define LLVM_EXTERN_TEMPLATE(...)
++#else
++#define LLVM_EXTERN_TEMPLATE(...) extern template __VA_ARGS__
++#endif
++
+ #if defined(__GNUC__)
+ #define LLVM_PREFETCH(addr, rw, locality) __builtin_prefetch(addr, rw, locality)
+ #else
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Transforms/Utils/LoopUtils.h /tmp/clang-extern-template/b/llvm/include/llvm/Transforms/Utils/LoopUtils.h
+--- a/llvm/include/llvm/Transforms/Utils/LoopUtils.h	2026-11-17 17:10:05.042759065 +0200
++++ b/llvm/include/llvm/Transforms/Utils/LoopUtils.h	2026-11-17 17:10:05.042759065 +0200
+@@ -628,13 +628,13 @@
+ void appendReversedLoopsToWorklist(RangeT &&,
+                                    SmallPriorityWorklist<Loop *, 4> &);
+ 
+-extern template LLVM_TEMPLATE_ABI void
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ appendLoopsToWorklist<ArrayRef<Loop *> &>(
+-    ArrayRef<Loop *> &Loops, SmallPriorityWorklist<Loop *, 4> &Worklist);
++    ArrayRef<Loop *> &Loops, SmallPriorityWorklist<Loop *, 4> &Worklist));
+ 
+-extern template LLVM_TEMPLATE_ABI void
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
+ appendLoopsToWorklist<Loop &>(Loop &L,
+-                              SmallPriorityWorklist<Loop *, 4> &Worklist);
++                              SmallPriorityWorklist<Loop *, 4> &Worklist));
+ 
+ /// Utility that implements appending of loops onto a worklist given LoopInfo.
+ /// Calls the templated utility taking a Range of loops, handing it the Loops
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Transforms/Vectorize/SandboxVectorizer/DependencyGraph.h /tmp/clang-extern-template/b/llvm/include/llvm/Transforms/Vectorize/SandboxVectorizer/DependencyGraph.h
+--- a/llvm/include/llvm/Transforms/Vectorize/SandboxVectorizer/DependencyGraph.h	2026-11-17 17:10:05.047759103 +0200
++++ b/llvm/include/llvm/Transforms/Vectorize/SandboxVectorizer/DependencyGraph.h	2026-11-17 17:10:05.047759103 +0200
+@@ -47,7 +47,7 @@
+ class DependencyGraph;
+ 
+ // Defined in Transforms/Vectorize/SandboxVectorizer/Interval.cpp
+-extern template class LLVM_TEMPLATE_ABI Interval<MemDGNode>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI Interval<MemDGNode>);
+ 
+ /// Iterate over both def-use and mem dependencies.
+ class PredIterator {
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Transforms/Vectorize/SandboxVectorizer/Interval.h /tmp/clang-extern-template/b/llvm/include/llvm/Transforms/Vectorize/SandboxVectorizer/Interval.h
+--- a/llvm/include/llvm/Transforms/Vectorize/SandboxVectorizer/Interval.h	2026-11-17 17:10:05.044759080 +0200
++++ b/llvm/include/llvm/Transforms/Vectorize/SandboxVectorizer/Interval.h	2026-11-17 17:10:05.044759080 +0200
+@@ -237,7 +237,7 @@
+ };
+ 
+ // Defined in Transforms/Vectorize/SandboxVectorizer/Interval.cpp
+-extern template class LLVM_TEMPLATE_ABI Interval<Instruction>;
++LLVM_EXTERN_TEMPLATE(class LLVM_TEMPLATE_ABI Interval<Instruction>);
+ 
+ } // namespace llvm::sandboxir
+ 
+diff -ruN /tmp/clang-extern-template/a/llvm/include/llvm/Transforms/Vectorize/SandboxVectorizer/SeedCollector.h /tmp/clang-extern-template/b/llvm/include/llvm/Transforms/Vectorize/SandboxVectorizer/SeedCollector.h
+--- a/llvm/include/llvm/Transforms/Vectorize/SandboxVectorizer/SeedCollector.h	2026-11-17 17:10:05.049759119 +0200
++++ b/llvm/include/llvm/Transforms/Vectorize/SandboxVectorizer/SeedCollector.h	2026-11-17 17:10:05.049759119 +0200
+@@ -292,10 +292,10 @@
+ };
+ 
+ // Explicit instantiations
+-extern template LLVM_TEMPLATE_ABI void
+-SeedContainer::insert<LoadInst>(LoadInst *, bool);
+-extern template LLVM_TEMPLATE_ABI void
+-SeedContainer::insert<StoreInst>(StoreInst *, bool);
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
++SeedContainer::insert<LoadInst>(LoadInst *, bool));
++LLVM_EXTERN_TEMPLATE(LLVM_TEMPLATE_ABI void
++SeedContainer::insert<StoreInst>(StoreInst *, bool));
+ 
+ class SeedCollector {
+   SeedContainer StoreSeeds;

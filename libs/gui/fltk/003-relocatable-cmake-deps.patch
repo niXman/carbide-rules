@@ -1,0 +1,70 @@
+diff -uNr a/CMake/FLTKConfig.cmake.in b/CMake/FLTKConfig.cmake.in
+--- a/CMake/FLTKConfig.cmake.in
++++ b/CMake/FLTKConfig.cmake.in
+@@ -38,9 +38,21 @@
+ 
+ include(${CMAKE_CURRENT_LIST_DIR}/FLTK-Targets.cmake)
+ 
+-set(FLTK_INCLUDE_DIRS "@INCLUDE_DIRS@")
++set(FLTK_INCLUDE_DIRS "${_IMPORT_PREFIX}/include")
+ set(FLTK_LIBRARIES "@FLTK_LIBRARIES@")
+ 
++include(CMakeFindDependencyMacro)
++if(NOT @FLTK_USE_BUNDLED_ZLIB@)
++  find_dependency(ZLIB)
++endif()
++if(NOT @FLTK_USE_BUNDLED_PNG@)
++  find_dependency(PNG)
++endif()
++if(NOT @FLTK_USE_BUNDLED_JPEG@)
++  find_dependency(JPEG)
++endif()
++
++
+ # For compatibility with CMake's FindFLTK.cmake:
+ 
+ set(FLTK_INCLUDE_DIR "${FLTK_INCLUDE_DIRS}")
+diff -uNr a/CMake/options.cmake b/CMake/options.cmake
+--- a/CMake/options.cmake
++++ b/CMake/options.cmake
+@@ -213,8 +213,8 @@
+ 
+ else() # use system libpng and zlib
+ 
+-  set(FLTK_PNG_LIBRARIES ${PNG_LIBRARIES})
+-  list(APPEND FLTK_IMAGE_LIBRARIES ${PNG_LIBRARIES})
++  set(FLTK_PNG_LIBRARIES PNG::PNG)
++  list(APPEND FLTK_IMAGE_LIBRARIES PNG::PNG)
+ 
+   # *FIXME* include_directories()
+   include_directories(${PNG_INCLUDE_DIRS})
+@@ -264,8 +264,8 @@
+ 
+ else()
+ 
+-  set(FLTK_JPEG_LIBRARIES ${JPEG_LIBRARIES})
+-  list(APPEND FLTK_IMAGE_LIBRARIES ${JPEG_LIBRARIES})
++  set(FLTK_JPEG_LIBRARIES JPEG::JPEG)
++  list(APPEND FLTK_IMAGE_LIBRARIES JPEG::JPEG)
+ 
+ endif()
+ 
+diff -uNr a/src/CMakeLists.txt b/src/CMakeLists.txt
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -919,13 +919,13 @@
+   if(FLTK_USE_BUNDLED_JPEG)
+     target_link_libraries(fltk_images-shared PUBLIC fltk::jpeg-shared)
+   else()
+-    target_link_libraries(fltk_images-shared PUBLIC ${JPEG_LIBRARIES})
++    target_link_libraries(fltk_images-shared PUBLIC JPEG::JPEG)
+   endif()
+ 
+   if(FLTK_USE_BUNDLED_PNG)
+     target_link_libraries(fltk_images-shared PUBLIC fltk::png-shared)
+   else()
+-    target_link_libraries(fltk_images-shared PUBLIC ${PNG_LIBRARIES})
++    target_link_libraries(fltk_images-shared PUBLIC PNG::PNG ZLIB::ZLIB)
+   endif()
+ 
+   ###################################################################

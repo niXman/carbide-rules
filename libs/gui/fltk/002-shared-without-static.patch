@@ -1,0 +1,165 @@
+diff -uNr a/CMake/fl_add_library.cmake b/CMake/fl_add_library.cmake
+--- a/CMake/fl_add_library.cmake	2026-04-25 18:21:08.000000000 +0300
++++ b/CMake/fl_add_library.cmake	2026-11-04 19:11:57.785959223 +0200
+@@ -57,6 +57,12 @@
+ 
+   string(REPLACE "fltk_" "" EXPORT_NAME ${TARGET_NAME})
+ 
++  # A shared-only build exports fltk::fltk, not only fltk::fltk-shared.
++  # The in-tree alias fltk::fltk-shared is unchanged.
++  if(LIBTYPE STREQUAL "SHARED" AND NOT FLTK_BUILD_STATIC_LIBS)
++    string(REGEX REPLACE "-shared$" "" EXPORT_NAME "${EXPORT_NAME}")
++  endif()
++
+   if(MSVC)
+     set(OUTPUT_NAME_DEBUG   "${LIBNAME}d")
+   else()
+diff -uNr a/CMake/options.cmake b/CMake/options.cmake
+--- a/CMake/options.cmake	2026-04-25 18:21:08.000000000 +0300
++++ b/CMake/options.cmake	2026-11-04 19:11:57.784959218 +0200
+@@ -441,6 +441,11 @@
+   OFF
+ )
+ 
++option(FLTK_BUILD_STATIC_LIBS
++  "Build static libraries"
++  ON
++)
++
+ #######################################################################
+ 
+ option(FLTK_OPTION_PRINT_SUPPORT      "allow print support"        ON)
+@@ -1039,6 +1044,21 @@
+ list(REMOVE_DUPLICATES FLTK_IMAGE_INCLUDE_DIRECTORIES)
+ list(REMOVE_DUPLICATES FLTK_IMAGE_LIBRARIES)
+ 
++if(NOT FLTK_BUILD_STATIC_LIBS)
++  if(NOT FLTK_BUILD_SHARED_LIBS)
++    message(FATAL_ERROR
++      "FLTK_BUILD_STATIC_LIBS=OFF requires FLTK_BUILD_SHARED_LIBS=ON")
++  endif()
++  if(FLTK_BUILD_TEST OR FLTK_BUILD_EXAMPLES)
++    message(FATAL_ERROR
++      "FLTK_BUILD_STATIC_LIBS=OFF cannot be combined with FLTK_BUILD_TEST or FLTK_BUILD_EXAMPLES")
++  endif()
++  if(FLTK_USE_BUNDLED_JPEG OR FLTK_USE_BUNDLED_PNG OR FLTK_USE_BUNDLED_ZLIB OR FLTK_HAVE_CAIRO)
++    message(FATAL_ERROR
++      "FLTK_BUILD_STATIC_LIBS=OFF requires the system JPEG, PNG, and zlib libraries, with Cairo left off")
++  endif()
++endif()
++
+ #######################################################################
+ # Debugging ...
+ 
+diff -uNr a/fltk-options/CMakeLists.txt b/fltk-options/CMakeLists.txt
+--- a/fltk-options/CMakeLists.txt	2026-04-25 18:21:08.000000000 +0300
++++ b/fltk-options/CMakeLists.txt	2026-11-04 19:11:57.785959223 +0200
+@@ -84,27 +84,35 @@
+ 
+ set(SOURCES fltk-options.cxx)
+ 
+-make_target(fltk-options TRUE "${SOURCES}" fltk::fltk options)
++if(FLTK_BUILD_STATIC_LIBS)
++  set(FLTK_OPTIONS_LIBS fltk::fltk)
++elseif(MSVC)
++  set(FLTK_OPTIONS_LIBS fltk::fltk-shared call_main)
++else()
++  set(FLTK_OPTIONS_LIBS fltk::fltk-shared)
++endif()
++
++make_target(fltk-options TRUE "${SOURCES}" "${FLTK_OPTIONS_LIBS}" options)
+ 
+ # Add the console app (Windows only)
+ # This is done for all Windows targets, even if cross-compiling.
+ 
+ if(WIN32)
+-  make_target(fltk-options-cmd FALSE "${SOURCES}" fltk::fltk options-cmd)
++  make_target(fltk-options-cmd FALSE "${SOURCES}" "${FLTK_OPTIONS_LIBS}" options-cmd)
+ endif()
+ 
+ # Add the "shared" executable (linked against the shared FLTK libs).
+ # Note 1: only the GUI version is built as "shared" executable.
+ # Note 2: For MSVC we need the special object library 'call_main'.
+ 
+-if(FLTK_BUILD_SHARED_LIBS)
++if(FLTK_BUILD_SHARED_LIBS AND FLTK_BUILD_STATIC_LIBS)
+   if(MSVC)
+     set(libs fltk::fltk-shared call_main)
+   else()
+     set(libs fltk::fltk-shared)
+   endif()
+   make_target(fltk-options-shared TRUE "${SOURCES}" "${libs}" options-shared)
+-endif()
++endif(FLTK_BUILD_SHARED_LIBS AND FLTK_BUILD_STATIC_LIBS)
+ 
+ # Create aliases for all executables,
+ # replacing 'fltk-options' with 'fltk::options'
+diff -uNr a/fluid/CMakeLists.txt b/fluid/CMakeLists.txt
+--- a/fluid/CMakeLists.txt	2026-04-25 18:21:08.000000000 +0300
++++ b/fluid/CMakeLists.txt	2026-11-04 19:11:57.785959223 +0200
+@@ -190,7 +190,13 @@
+ add_library(fluid-lib OBJECT EXCLUDE_FROM_ALL)
+ target_sources(fluid-lib PRIVATE ${CPPFILES} ${HEADERFILES})
+ target_include_directories(fluid-lib PUBLIC .)
+-target_link_libraries(fluid-lib PUBLIC fltk::images)
++if(FLTK_BUILD_STATIC_LIBS)
++  target_link_libraries(fluid-lib PUBLIC fltk::images)
++elseif(MSVC)
++  target_link_libraries(fluid-lib PUBLIC fltk::fltk-shared)
++else()
++  target_link_libraries(fluid-lib PUBLIC fltk::images-shared)
++endif()
+ 
+ # Build targets
+ 
+@@ -210,7 +216,7 @@
+ # Note 1: only the GUI version is built as "shared" executable.
+ # Note 2: For MSVC we need the special object library 'call_main'.
+ 
+-if(FLTK_BUILD_SHARED_LIBS)
++if(FLTK_BUILD_SHARED_LIBS AND FLTK_BUILD_STATIC_LIBS)
+ 
+   add_library(fluid-lib-shared OBJECT EXCLUDE_FROM_ALL)
+   target_sources(fluid-lib-shared PRIVATE ${CPPFILES} ${HEADERFILES})
+@@ -233,7 +239,7 @@
+   #   message(STATUS "** experimental ** FLTK_FLUID_EXECUTABLE = ${FLTK_FLUID_EXECUTABLE}")
+   # endif()
+ 
+-endif(FLTK_BUILD_SHARED_LIBS)
++endif(FLTK_BUILD_SHARED_LIBS AND FLTK_BUILD_STATIC_LIBS)
+ 
+ # export the variable FLTK_FLUID_EXECUTABLE to the parent scope
+ 
+diff -uNr a/src/CMakeLists.txt b/src/CMakeLists.txt
+--- a/src/CMakeLists.txt	2026-04-25 18:21:08.000000000 +0300
++++ b/src/CMakeLists.txt	2026-11-04 19:11:57.785959223 +0200
+@@ -820,6 +820,7 @@
+ list(REMOVE_DUPLICATES OPTIONAL_INCLUDES)
+ 
+ #######################################################################
++if(FLTK_BUILD_STATIC_LIBS)
+ 
+ fl_add_library(fltk STATIC "${STATIC_FILES}")
+ add_optional_libs(fltk)
+@@ -879,6 +880,8 @@
+   endif()
+ endif(FLTK_USE_GL)
+ 
++endif(FLTK_BUILD_STATIC_LIBS)
++
+ #######################################################################
+ # Build shared libraries (optional)
+ #######################################################################
+@@ -902,9 +905,9 @@
+   fl_add_library(fltk_images SHARED "${IMGCPPFILES}")
+   target_link_libraries(fltk_images-shared PUBLIC fltk::fltk-shared)
+ 
+-  target_link_libraries(fltk_images PUBLIC ${FLTK_JPEG_LIBRARIES})
+-  target_link_libraries(fltk_images PUBLIC ${FLTK_PNG_LIBRARIES})
+-  target_link_libraries(fltk_images PUBLIC ${FLTK_IMAGE_LIBRARIES})
++  target_link_libraries(fltk_images-shared PUBLIC ${FLTK_JPEG_LIBRARIES})
++  target_link_libraries(fltk_images-shared PUBLIC ${FLTK_PNG_LIBRARIES})
++  target_link_libraries(fltk_images-shared PUBLIC ${FLTK_IMAGE_LIBRARIES})
+ 
+   if(FLTK_USE_BUNDLED_JPEG)
+     target_include_directories(fltk_images-shared PUBLIC

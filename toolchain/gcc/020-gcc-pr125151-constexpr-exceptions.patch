@@ -1,0 +1,93 @@
+Local fix for GCC PR125151:
+https://gcc.gnu.org/bugzilla/show_bug.cgi?id=125151
+
+Extend the gnu_inline treatment from PR123183 to the defaulted operations
+that also have out-of-line libstdc++ definitions, and to range_error.
+Keep the existing runtime ABI and constexpr definitions.
+
+diff --git a/libstdc++-v3/include/bits/stdexcept_except.h b/libstdc++-v3/include/bits/stdexcept_except.h
+--- a/libstdc++-v3/include/bits/stdexcept_except.h
++++ b/libstdc++-v3/include/bits/stdexcept_except.h
+@@ -268,10 +268,14 @@
+     logic_error(const char* __arg) _GLIBCXX_TXN_SAFE
+     : _M_msg(__arg) {}
+ 
+-    constexpr logic_error(logic_error&& __arg) noexcept = default;
+-    constexpr logic_error& operator=(logic_error&& __arg) noexcept = default;
+-    constexpr logic_error(const logic_error&) noexcept = default;
+-    constexpr logic_error& operator=(const logic_error&) noexcept = default;
++    [[__gnu__::__gnu_inline__]]
++    constexpr inline logic_error(logic_error&& __arg) noexcept = default;
++    [[__gnu__::__gnu_inline__]]
++    constexpr inline logic_error& operator=(logic_error&& __arg) noexcept = default;
++    [[__gnu__::__gnu_inline__]]
++    constexpr inline logic_error(const logic_error&) noexcept = default;
++    [[__gnu__::__gnu_inline__]]
++    constexpr inline logic_error& operator=(const logic_error&) noexcept = default;
+ 
+     [[__gnu__::__gnu_inline__]]
+     constexpr inline virtual ~logic_error() _GLIBCXX_TXN_SAFE_DYN noexcept { }
+@@ -466,10 +470,14 @@
+     runtime_error(const char* __arg) _GLIBCXX_TXN_SAFE
+     : _M_msg(__arg) {}
+ 
+-    constexpr runtime_error(runtime_error&&) noexcept = default;
+-    constexpr runtime_error& operator=(runtime_error&&) noexcept = default;
+-    constexpr runtime_error(const runtime_error&) noexcept = default;
+-    runtime_error& operator=(const runtime_error&) noexcept = default;
++    [[__gnu__::__gnu_inline__]]
++    constexpr inline runtime_error(runtime_error&&) noexcept = default;
++    [[__gnu__::__gnu_inline__]]
++    constexpr inline runtime_error& operator=(runtime_error&&) noexcept = default;
++    [[__gnu__::__gnu_inline__]]
++    constexpr inline runtime_error(const runtime_error&) noexcept = default;
++    [[__gnu__::__gnu_inline__]]
++    inline runtime_error& operator=(const runtime_error&) noexcept = default;
+ 
+     [[__gnu__::__gnu_inline__]]
+     constexpr inline virtual ~runtime_error() _GLIBCXX_TXN_SAFE_DYN noexcept
+diff --git a/libstdc++-v3/include/std/stdexcept b/libstdc++-v3/include/std/stdexcept
+--- a/libstdc++-v3/include/std/stdexcept
++++ b/libstdc++-v3/include/std/stdexcept
+@@ -55,15 +55,18 @@
+   {
+   public:
+ #if __cpp_lib_constexpr_exceptions >= 202502L
+-    constexpr explicit range_error(const string& __arg) _GLIBCXX_TXN_SAFE
++    [[__gnu__::__gnu_inline__]]
++    constexpr inline explicit range_error(const string& __arg) _GLIBCXX_TXN_SAFE
+     : runtime_error(__arg) { }
+-    constexpr explicit range_error(const char* __arg) _GLIBCXX_TXN_SAFE
++    [[__gnu__::__gnu_inline__]]
++    constexpr inline explicit range_error(const char* __arg) _GLIBCXX_TXN_SAFE
+     : runtime_error(__arg) { }
+     constexpr range_error(const range_error&) = default;
+     constexpr range_error& operator=(const range_error&) = default;
+     constexpr range_error(range_error&&) = default;
+     constexpr range_error& operator=(range_error&&) = default;
+-    constexpr virtual ~range_error() noexcept { }
++    [[__gnu__::__gnu_inline__]]
++    constexpr inline virtual ~range_error() noexcept { }
+ #else
+     explicit range_error(const string& __arg) _GLIBCXX_TXN_SAFE;
+ #if __cplusplus >= 201103L
+diff --git a/libstdc++-v3/testsuite/19_diagnostics/logic_error/constexpr.cc b/libstdc++-v3/testsuite/19_diagnostics/logic_error/constexpr.cc
+--- a/libstdc++-v3/testsuite/19_diagnostics/logic_error/constexpr.cc
++++ b/libstdc++-v3/testsuite/19_diagnostics/logic_error/constexpr.cc
+@@ -1,3 +1,5 @@
+-// { dg-do compile { target c++26 } }
++// { dg-do run { target c++26 } }
++// { dg-require-static-libstdcxx "" }
++// { dg-options "-O0 -static-libstdc++" }
+ // { dg-require-effective-target cxx11_abi }
+ 
+diff --git a/libstdc++-v3/testsuite/19_diagnostics/runtime_error/constexpr.cc b/libstdc++-v3/testsuite/19_diagnostics/runtime_error/constexpr.cc
+--- a/libstdc++-v3/testsuite/19_diagnostics/runtime_error/constexpr.cc
++++ b/libstdc++-v3/testsuite/19_diagnostics/runtime_error/constexpr.cc
+@@ -1,3 +1,5 @@
+-// { dg-do compile { target c++26 } }
++// { dg-do run { target c++26 } }
++// { dg-require-static-libstdcxx "" }
++// { dg-options "-O0 -static-libstdc++" }
+ // { dg-require-effective-target cxx11_abi }
+ 

@@ -1,0 +1,57 @@
+--- a/gcc/incpath.cc
++++ b/gcc/incpath.cc
+@@ -125,10 +125,11 @@
+     }
+ }
+ 
+-/* Append the standard include chain defined in cppdefault.cc.  */
++/* Append the standard include paths for CPLUSPLUS from cppdefault.cc.
++   Zero selects the common paths; other values select a C++ library.  */
+ static void
+-add_standard_paths (const char *sysroot, const char *iprefix,
+-		    const char *imultilib, int cxx_stdinc)
++add_standard_paths_1 (const char *sysroot, const char *iprefix,
++		      const char *imultilib, int cplusplus)
+ {
+   const struct default_include *p;
+   int relocated = cpp_relocated ();
+@@ -141,8 +142,7 @@
+ 	 IPREFIX and search them first.  */
+       for (p = cpp_include_defaults; p->fname; p++)
+ 	{
+-	  if (p->cplusplus == 0
+-	      || (cxx_stdinc && (p->cplusplus == flag_stdlib_kind)))
++	  if (p->cplusplus == cplusplus)
+ 	    {
+ 	      /* Should we be translating sysrooted dirs too?  Assume
+ 		 that iprefix and sysroot are mutually exclusive, for
+@@ -173,8 +173,7 @@
+ 
+   for (p = cpp_include_defaults; p->fname; p++)
+     {
+-      if (p->cplusplus == 0
+-	  || (cxx_stdinc && (p->cplusplus == flag_stdlib_kind)))
++      if (p->cplusplus == cplusplus)
+ 	{
+ 	  char *str;
+ 
+@@ -237,6 +236,19 @@
+     }
+ }
+ 
++/* Append the standard include chain defined in cppdefault.cc.  */
++static void
++add_standard_paths (const char *sysroot, const char *iprefix,
++		    const char *imultilib, int cxx_stdinc)
++{
++  /* Both translated and configured C++ paths must precede the common
++     paths.  Otherwise an -iprefix-translated common path can precede a
++     configured C++ path, breaking #include_next in the C++ wrappers.  */
++  if (cxx_stdinc)
++    add_standard_paths_1 (sysroot, iprefix, imultilib, flag_stdlib_kind);
++  add_standard_paths_1 (sysroot, iprefix, imultilib, 0);
++}
++
+ /* For each duplicate path in chain HEAD, keep just the first one.
+    Remove each path in chain HEAD that also exists in chain SYSTEM.
+    Set the NEXT pointer of the last path in the resulting chain to

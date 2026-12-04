@@ -1,0 +1,16 @@
+MinGW cross-builds use Win32 mutexes (SQLITE_MUTEX_W32), not libpthread.
+Allow --enable-threadsafe without linking winpthreads for configure checks.
+
+--- a/autosetup/sqlite-config.tcl
++++ b/autosetup/sqlite-config.tcl
+@@ -917,7 +917,9 @@
+   set enable 0
+   proj-if-opt-truthy threadsafe {
+     msg-result "Checking for libs..."
+-    if {[proj-check-function-in-lib pthread_create pthread]
++    if {[get-define SQLITE_OS_WIN 0]} {
++      set enable 1
++    } elseif {[proj-check-function-in-lib pthread_create pthread]
+         && [proj-check-function-in-lib pthread_mutexattr_init pthread]} {
+       set enable 1
+       define LDFLAGS_PTHREAD [get-define lib_pthread_create]

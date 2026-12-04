@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Carbide <carbide@local>
+Date: Fri, 17 Jul 2026 00:00:00 +0000
+Subject: [PATCH 107/N] makesetup: depend on LDLIBRARY when linking extensions
+
+With parallel make, extension modules can start linking before
+libpython is built.  For static MinGW builds BLDLIBRARY is the
+archive filename, so the linker fails with "cannot find
+libpython3.14.a".  Add LDLIBRARY as an explicit prerequisite.
+---
+ Modules/makesetup | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Modules/makesetup b/Modules/makesetup
+index 99fb22d..c4e8f1a 100755
+--- a/Modules/makesetup
++++ b/Modules/makesetup
+@@ -275,7 +275,7 @@ sed -e 's/[ 	]*#.*//' -e '/^[ 	]*$/d' |
+ 				BUILT_SHARED="$BUILT_SHARED $mod"
+ 				;;
+ 			esac
+-			rule="$file: $objs \$(MODULE_${mods_upper}_LDEPS)"
++			rule="$file: $objs \$(LDLIBRARY) \$(MODULE_${mods_upper}_LDEPS)"
+ 			rule="$rule; $ccld $objs \$(BLDLIBRARY) $libs -o $file"
+ 			echo "$rule" >>$rulesf
+ 		done

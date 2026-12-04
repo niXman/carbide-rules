@@ -1,0 +1,84 @@
+--- a/compiler-rt/lib/rtsan/rtsan_context.cpp
++++ b/compiler-rt/lib/rtsan/rtsan_context.cpp
+@@ -14,7 +14,32 @@
+ #include "sanitizer_common/sanitizer_allocator_internal.h"
+ #include "sanitizer_common/sanitizer_placement_new.h"
+ 
++#if defined(__MINGW32__) && !defined(__clang__)
++// mingw gcc has no pthread.h. this file only needs a thread-local key.
++#include <mcfgthread/gthr.h>
++
++typedef __gthread_key_t pthread_key_t;
++typedef __gthread_once_t pthread_once_t;
++#define PTHREAD_ONCE_INIT __GTHREAD_ONCE_INIT
++
++static int pthread_key_create(pthread_key_t *key, void (*dtor)(void *)) {
++  return __gthread_key_create(key, dtor);
++}
++
++static int pthread_once(pthread_once_t *once, void (*init)(void)) {
++  return __gthread_once(once, init);
++}
++
++static void *pthread_getspecific(pthread_key_t key) {
++  return __gthread_getspecific(key);
++}
++
++static int pthread_setspecific(pthread_key_t key, const void *value) {
++  return __gthread_setspecific(key, value);
++}
++#else
+ #include <pthread.h>
++#endif
+ 
+ using namespace __sanitizer;
+ using namespace __rtsan;
+--- a/compiler-rt/lib/dfsan/dfsan_thread.cpp
++++ b/compiler-rt/lib/dfsan/dfsan_thread.cpp
+@@ -1,6 +1,21 @@
+ #include "dfsan_thread.h"
+ 
++#if defined(__MINGW32__) && !defined(__clang__)
++// mingw gcc has no pthread.h. this file only stores a thread-local pointer.
++#include <mcfgthread/gthr.h>
++
++typedef __gthread_key_t pthread_key_t;
++
++static int pthread_key_create(pthread_key_t *key, void (*dtor)(void *)) {
++  return __gthread_key_create(key, dtor);
++}
++
++static int pthread_setspecific(pthread_key_t key, const void *value) {
++  return __gthread_setspecific(key, value);
++}
++#else
+ #include <pthread.h>
++#endif
+ 
+ #include "dfsan.h"
+ #include "sanitizer_common/sanitizer_tls_get_addr.h"
+--- a/compiler-rt/lib/nsan/nsan_thread.cpp
++++ b/compiler-rt/lib/nsan/nsan_thread.cpp
+@@ -10,7 +10,22 @@
+ 
+ #include "nsan_thread.h"
+ 
++#if defined(__MINGW32__) && !defined(__clang__)
++// mingw gcc has no pthread.h. this file only stores a thread-local pointer.
++#include <mcfgthread/gthr.h>
++
++typedef __gthread_key_t pthread_key_t;
++
++static int pthread_key_create(pthread_key_t *key, void (*dtor)(void *)) {
++  return __gthread_key_create(key, dtor);
++}
++
++static int pthread_setspecific(pthread_key_t key, const void *value) {
++  return __gthread_setspecific(key, value);
++}
++#else
+ #include <pthread.h>
++#endif
+ 
+ #include "nsan.h"
+ #include "sanitizer_common/sanitizer_tls_get_addr.h"

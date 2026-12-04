@@ -1,0 +1,11 @@
+--- a/compiler-rt/cmake/config-ix.cmake
++++ b/compiler-rt/cmake/config-ix.cmake
+@@ -773,7 +773,7 @@
+ if (SANITIZER_COMMON_SUPPORTED_ARCH AND NOT LLVM_USE_SANITIZER AND
+     (OS_NAME MATCHES "Android|Darwin|Linux|FreeBSD|NetBSD|Fuchsia|SunOS|Haiku" OR
+     (OS_NAME MATCHES "Windows" AND NOT CYGWIN AND
+-        (NOT MINGW OR CMAKE_CXX_COMPILER_ID MATCHES "Clang"))))
++        (NOT MINGW OR CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU"))))
+   set(COMPILER_RT_HAS_SANITIZER_COMMON TRUE)
+ else()
+   set(COMPILER_RT_HAS_SANITIZER_COMMON FALSE)

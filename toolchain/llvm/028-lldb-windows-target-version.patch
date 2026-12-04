@@ -1,0 +1,61 @@
+diff --git a/lldb/include/lldb/Host/windows/windows.h b/lldb/include/lldb/Host/windows/windows.h
+--- a/lldb/include/lldb/Host/windows/windows.h
++++ b/lldb/include/lldb/Host/windows/windows.h
+@@ -9,14 +9,16 @@
+ #ifndef LLDB_lldb_windows_h_
+ #define LLDB_lldb_windows_h_
+ 
+-#define NTDDI_VERSION NTDDI_VISTA
+-#undef _WIN32_WINNT // undef a previous definition to avoid warning
+-#define _WIN32_WINNT _WIN32_WINNT_VISTA
+ #define WIN32_LEAN_AND_MEAN
+ #define NOGDI
+ #undef NOMINMAX // undef a previous definition to avoid warning
+ #define NOMINMAX
+ #include <windows.h>
++
++#if _WIN32_WINNT < 0x0601 || WINVER < 0x0601 || NTDDI_VERSION < 0x06010000
++#error "LLDB requires Windows 7 or later"
++#endif
++
+ #undef CreateProcess
+ #undef GetMessage
+ #undef GetUserName
+diff --git a/lldb/include/lldb/Host/windows/PseudoConsole.h b/lldb/include/lldb/Host/windows/PseudoConsole.h
+--- a/lldb/include/lldb/Host/windows/PseudoConsole.h
++++ b/lldb/include/lldb/Host/windows/PseudoConsole.h
+@@ -15,7 +15,6 @@
+ #include <mutex>
+ #include <string>
+ 
+-#define PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE 0x20016
+ typedef void *HANDLE;
+ typedef void *HPCON;
+ 
+diff --git a/lldb/source/Host/windows/ProcessLauncherWindows.cpp b/lldb/source/Host/windows/ProcessLauncherWindows.cpp
+--- a/lldb/source/Host/windows/ProcessLauncherWindows.cpp
++++ b/lldb/source/Host/windows/ProcessLauncherWindows.cpp
+@@ -21,6 +21,10 @@
+ #include <string>
+ #include <vector>
+ 
++#ifndef PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE
++#define PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE 0x20016
++#endif
++
+ using namespace lldb;
+ using namespace lldb_private;
+ 
+diff --git a/lldb/source/Host/windows/PseudoConsole.cpp b/lldb/source/Host/windows/PseudoConsole.cpp
+--- a/lldb/source/Host/windows/PseudoConsole.cpp
++++ b/lldb/source/Host/windows/PseudoConsole.cpp
+@@ -24,7 +24,9 @@
+ 
+ using ClosePseudoConsole_t = VOID(WINAPI *)(HPCON hPC);
+ 
++#ifndef PSEUDOCONSOLE_INHERIT_CURSOR
+ static constexpr DWORD PSEUDOCONSOLE_INHERIT_CURSOR = 0x1;
++#endif
+ 
+ struct Kernel32 {
+   Kernel32() {

@@ -1,0 +1,156 @@
+--- a/configure.ac
++++ b/configure.ac
+@@ -42,7 +42,7 @@
+ AC_PROG_MAKE_SET
+ AC_PROG_AWK
+ 
+-AX_CXX_COMPILE_STDCXX(11, noext)
++AX_CXX_COMPILE_STDCXX(17, noext)
+ 
+ CODEBLOCKS_CHECK_LINK_FLAG([-Wl,--no-undefined],[LDFLAGS="-Wl,--no-undefined $LDFLAGS"])
+ 
+@@ -135,6 +135,30 @@
+ PKG_CHECK_MODULES([TINYXML], [tinyxml], [HAVE_TINYXML=yes], [HAVE_TINYXML=no])
+ AM_CONDITIONAL([HAVE_TINYXML], [test "$HAVE_TINYXML" = yes])
+ 
++AC_CHECK_HEADER([squirrel.h],
++	[AC_CHECK_LIB([sqstdlib], [sqstd_register_iolib],
++		[HAVE_SQUIRREL=yes],
++		[HAVE_SQUIRREL=no],
++		[-lsquirrel])],
++	[HAVE_SQUIRREL=no])
++AM_CONDITIONAL([HAVE_SQUIRREL], [test "$HAVE_SQUIRREL" = yes])
++
++if test "$HAVE_ZLIB" != yes; then
++	AC_MSG_ERROR([system zlib is required])
++fi
++if test "$HAVE_BZIP2" != yes; then
++	AC_MSG_ERROR([system bzip2 is required])
++fi
++if test "$HAVE_ASTYLE" != yes; then
++	AC_MSG_ERROR([system astyle is required])
++fi
++if test "$HAVE_TINYXML" != yes; then
++	AC_MSG_ERROR([system tinyxml is required])
++fi
++if test "$HAVE_SQUIRREL" != yes; then
++	AC_MSG_ERROR([system squirrel is required])
++fi
++
+ dnl Darwin -> .dylib  Linux -> .so
+ if test "x$DARWIN_TRUE" = "x" ; then
+     MODULE_SHARED_LDFLAGS="-dynamiclib"
+@@ -331,8 +355,14 @@
+ SCINTILLA_GTK_CFLAGS="$WX_GDK_CFLAGS"
+ SCINTILLA_GTK_LIBS="$WX_GDK_LIBS"
+ 
+-CB_SQUIRREL_CFLAGS="-I\$(top_srcdir)/src/include/scripting/include"
+-CB_SQUIRREL_LIBS="\$(top_builddir)/src/sdk/scripting/squirrel/libsquirrel.la \$(top_builddir)/src/sdk/scripting/sqstdlib/libsqstdlib.la"
++if test "x$HAVE_SQUIRREL_TRUE" = "x" ; then
++	CB_SQUIRREL_CFLAGS="-D_SQ64"
++	CB_SQUIRREL_LIBS="-lsqstdlib -lsquirrel"
++	LIBS="$LIBS -lsqstdlib -lsquirrel -ltinyxml -lgdi32"
++else
++	CB_SQUIRREL_CFLAGS="-I\$(top_srcdir)/src/include/scripting/include"
++	CB_SQUIRREL_LIBS="\$(top_builddir)/src/sdk/scripting/squirrel/libsquirrel.la \$(top_builddir)/src/sdk/scripting/sqstdlib/libsqstdlib.la"
++fi
+ 
+ if test "x$HAVE_TINYXML_TRUE" = "x" ; then
+ 	CB_TINYXML_CFLAGS="$TINYXML_CFLAGS"
+--- a/src/sdk/scripting/Makefile.am
++++ b/src/sdk/scripting/Makefile.am
+@@ -1,4 +1,6 @@
+ SUBDIRS = bindings
+-DIS_SUBDIRS = squirrel sqstdlib bindings
++if ! HAVE_SQUIRREL
+ SUBDIRS += squirrel sqstdlib
++endif
++DIST_SUBDIRS = squirrel sqstdlib bindings
+ 
+--- a/src/build_tools/autorevision/Makefile.am
++++ b/src/build_tools/autorevision/Makefile.am
+@@ -6,5 +6,5 @@
+ 
+ auto_revision_LDADD = $(CB_TINYXML_LIBS)
+ 
+-all-local: auto_revision$(EXEEXT)
+-	./auto_revision +int +wx +t $(top_srcdir) $(top_builddir)/src/include/autorevision.h
++all-local:
++	@:
+--- /dev/null
++++ b/src/include/squirrel.h
+@@ -0,0 +1,17 @@
++#pragma once
++
++#ifdef _UNICODE
++#define CB_HAD_UNICODE 1
++#undef _UNICODE
++#endif
++
++#ifndef _SQ64
++#define _SQ64
++#endif
++
++#include_next <squirrel.h>
++
++#ifdef CB_HAD_UNICODE
++#define _UNICODE
++#undef CB_HAD_UNICODE
++#endif
+--- a/src/sdk/wxscintilla/src/scintilla/src/CallTip.cxx
++++ b/src/sdk/wxscintilla/src/scintilla/src/CallTip.cxx
+@@ -30,7 +30,7 @@
+ #include <wx/version.h>
+ #if wxCHECK_VERSION(3, 1, 4) && defined(__WXMSW__)
+ // For for Platform::GetActiveWindowDPIScal2Factor()
+-#include "Windows.h" //OS Window not wx window
++#include "windows.h" //OS Window not wx window
+ #endif
+ /* C::B end */
+ 
+--- a/src/sdk/wxscintilla/src/scintilla/src/ScintillaBase.cxx
++++ b/src/sdk/wxscintilla/src/scintilla/src/ScintillaBase.cxx
+@@ -63,7 +63,7 @@
+ /* C::B begin */
+ #if wxCHECK_VERSION(3, 1, 4) && defined(__WXMSW__)
+ // For Platform::GetActiveWindowDPIScal2Factor()
+-#include <Windows.h> // OS windows (not wxWindow)
++#include <windows.h> // OS windows (not wxWindow)
+ #endif
+ /* C::B end */
+ 
+--- a/src/plugins/debuggergdb/debuggergdb.cpp
++++ b/src/plugins/debuggergdb/debuggergdb.cpp
+@@ -55,7 +55,7 @@
+ 
+ // function pointer to DebugBreakProcess under windows (XP+)
+ #if defined(_WIN32_WINNT) && (_WIN32_WINNT >= 0x0501)
+-#include "Tlhelp32.h"
++#include <tlhelp32.h>
+ typedef BOOL WINAPI   (*DebugBreakProcessApiCall)       (HANDLE);
+ typedef HANDLE WINAPI (*CreateToolhelp32SnapshotApiCall)(DWORD  dwFlags,   DWORD             th32ProcessID);
+ typedef BOOL WINAPI   (*Process32FirstApiCall)          (HANDLE hSnapshot, LPPROCESSENTRY32W lppe);
+--- a/src/plugins/contrib/clangd_client/src/LSPclient/lspdiagresultslog.cpp
++++ b/src/plugins/contrib/clangd_client/src/LSPclient/lspdiagresultslog.cpp
+@@ -10,6 +10,4 @@
+ //#include "sdk_precomp.h" gets not used because `EXPORT_LIB' not defined [-Winvalid-pch] error
+-#if not defined(__WXMSW__)
+- #include "sdk.h" // needed for wxTextCtr/listLoggerCtrl on linux
+-#endif
++#include "sdk.h"
+ 
+ #ifndef CB_PRECOMP
+--- a/src/tools/CBLauncher/icon.rc
++++ b/src/tools/CBLauncher/icon.rc
+@@ -1,2 +1,2 @@
+ #include <windows.h>
+-launcher_icon  ICON  icons\launcher.ico
++launcher_icon  ICON  "icons/launcher.ico"
+--- a/src/tools/CBLauncher/Makefile.am
++++ b/src/tools/CBLauncher/Makefile.am
+@@ -31,4 +31,4 @@
+ # Rule to handle .rc files (if using Windres)
+ resources.$(OBJEXT): $(CbLauncher_RESOURCES)
+-	$(WINDRES) $(CbLauncher_RESOURCES_FLAGS) -o $@ $<
++	$(WINDRES) $(CbLauncher_RESOURCES_FLAGS) --include-dir $(srcdir) -o $@ $<
+ endif
