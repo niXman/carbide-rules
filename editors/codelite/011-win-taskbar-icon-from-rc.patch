@@ -1,0 +1,17 @@
+--- a/LiteEditor/frame.cpp
++++ b/LiteEditor/frame.cpp
+@@ -5691,10 +5691,14 @@
+ 
+ void clMainFrame::InitializeLogo()
+ {
++#ifdef __WXMSW__
++    SetIcon(wxICON(aaaaa));
++#else
+     wxIconBundle app_icons;
+     if (PluginManager::Get()->GetStdIcons()->GetIconBundle("codelite-logo", &app_icons)) {
+         SetIcons(app_icons);
+     }
++#endif
+ }
+ 
+ void clMainFrame::OnDuplicateTab(wxCommandEvent& event)

@@ -85,7 +85,7 @@ RULE_VERSION="18.2.0"
 # bump when the build inputs change but RULE_VERSION stays the same.
 # reset to 0 when RULE_VERSION grows.
 # source directories and tarball URLs always use RULE_VERSION, never this.
-RULE_REVISION=0
+RULE_REVISION=1
 
 # description of the package
 RULE_DESCRIPTION="CodeLite C/C++ IDE, version $RULE_VERSION"
@@ -149,6 +149,7 @@ RULE_PATCHES=(
     008-assistant-win32-libs-case.patch
     009-post-install-destdir-empty-glob.patch
     010-msys2-getpath-nullopt.patch
+    011-win-taskbar-icon-from-rc.patch
 )
 
 # list of commands to be executed before configure script.
