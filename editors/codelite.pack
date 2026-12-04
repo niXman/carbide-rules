@@ -85,7 +85,7 @@ RULE_VERSION="18.2.0"
 # bump when the build inputs change but RULE_VERSION stays the same.
 # reset to 0 when RULE_VERSION grows.
 # source directories and tarball URLs always use RULE_VERSION, never this.
-RULE_REVISION=1
+RULE_REVISION=3
 
 # description of the package
 RULE_DESCRIPTION="CodeLite C/C++ IDE, version $RULE_VERSION"
@@ -150,13 +150,13 @@ RULE_PATCHES=(
     009-post-install-destdir-empty-glob.patch
     010-msys2-getpath-nullopt.patch
     011-win-taskbar-icon-from-rc.patch
+    012-winapi-includes-lowercase.patch
 )
 
 # list of commands to be executed before configure script.
 # these commands run in RULE_SRC_DIR/$(basename "$RULE_SRC_DIR"),
 # the unpacked source tree, one directory under RULE_SRC_DIR.
 RULE_EXEC_BEFORE_CONFIGURE=(
-    "mkdir -p mingw-case-shims && for h in Windows.h Psapi.h SetupAPI.h UxTheme.h; do printf '#include <%s>\\n' \"\$(printf %s \"\$h\" | tr '[:upper:]' '[:lower:]')\" > \"mingw-case-shims/\$h\"; done"
 )
 
 # run configure script
@@ -192,8 +192,8 @@ RULE_CONFIGURE_FLAGS=(
     -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=BOTH
     -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=BOTH
     -DCMAKE_INSTALL_PREFIX=$(cb_get_prefix_dir "${@}")
-    "-DCMAKE_CXX_FLAGS=\"$CB_COMMON_CXXFLAGS -I$(cb_get_srcs_dir "${@}")/$RULE_SRC_DIR/${RULE_SRC_DIR##*/}/mingw-case-shims -I$(cb_get_prefix_dir "${@}")/include\""
-    "-DCMAKE_C_FLAGS=\"$CB_COMMON_CFLAGS -I$(cb_get_srcs_dir "${@}")/$RULE_SRC_DIR/${RULE_SRC_DIR##*/}/mingw-case-shims -I$(cb_get_prefix_dir "${@}")/include\""
+    "-DCMAKE_CXX_FLAGS=\"$CB_COMMON_CXXFLAGS -I$(cb_get_prefix_dir "${@}")/include\""
+    "-DCMAKE_C_FLAGS=\"$CB_COMMON_CFLAGS -I$(cb_get_prefix_dir "${@}")/include\""
     -DFOR_MSYS2_PACKAGE=1
     -DWITH_MYSQL=OFF
     -DWITH_POSTGRES=OFF
@@ -270,7 +270,7 @@ cb_add_artifact_exe \
     "archive=$RULE_NAME-$RULE_VERSION-$RULE_REVISION.7z" \
     "include=bin/*" \
     "include=lib/codelite/*" \
-    "include=share/codelite/*" \
+    "deps=editors/$RULE_NAME.pack#data" \
     "deps=libs/gui/wxwidgets.pack#rt" \
     "deps=libs/db/sqlite3.pack#rt" \
     "deps=libs/net/libssh.pack#rt" \
@@ -280,5 +280,13 @@ cb_add_artifact_exe \
     "deps=toolchain/llvm.pack#clangd" \
     "deps=runtime/libstdc++.pack#rt" \
     "deps=runtime/libgcc-s.pack#rt"
+
+cb_add_artifact_data \
+    "id=data" \
+    "desc=CodeLite IDE resources, version $RULE_VERSION" \
+    "variant=shared" \
+    "rev=$RULE_REVISION" \
+    "archive=$RULE_NAME-data-$RULE_VERSION-$RULE_REVISION.7z" \
+    "include=share/codelite/*"
 
 # **************************************************************************

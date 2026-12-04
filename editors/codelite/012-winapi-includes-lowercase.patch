@@ -1,0 +1,46 @@
+--- a/CodeLite/procutils.h
++++ b/CodeLite/procutils.h
+@@ -36,8 +36,8 @@
+ #ifdef __WINDOWS__          // __WINDOWS__ defined by wx/defs.h
+ #include <wx/msw/wrapwin.h> // includes windows.h
+ // #include <devpropdef.h>
+-#include <Psapi.h>
+-#include <SetupAPI.h>
++#include <psapi.h>
++#include <setupapi.h>
+ #include <tlhelp32.h>
+ #endif
+ 
+--- a/Plugin/MSWDarkMode.cpp
++++ b/Plugin/MSWDarkMode.cpp
+@@ -4,7 +4,7 @@
+ #include "drawingutils.h"
+ 
+ #ifdef __WXMSW__
+-#include <UxTheme.h>
++#include <uxtheme.h>
+ #include <unordered_set>
+ #include <wx/headerctrl.h>
+ 
+--- a/Plugin/globals.cpp
++++ b/Plugin/globals.cpp
+@@ -60,7 +60,7 @@
+ #ifdef __WXMSW__
+ #include "MSWDarkMode.hpp"
+ 
+-#include <UxTheme.h>
++#include <uxtheme.h>
+ #else
+ #include <sys/wait.h>
+ #include <unistd.h>
+--- a/ctagsd/tests/tester.cpp
++++ b/ctagsd/tests/tester.cpp
+@@ -6,7 +6,7 @@
+ #include <wx/wxcrtvararg.h>
+ 
+ #ifdef _WIN32
+-#include <Windows.h>
++#include <windows.h>
+ #endif
+ 
+ Tester* Tester::ms_instance = 0;
