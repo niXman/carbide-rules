@@ -84,7 +84,7 @@ RULE_VERSION="0.1.0"
 # bump when the build inputs change but RULE_VERSION stays the same.
 # reset to 0 when RULE_VERSION grows.
 # source directories and tarball URLs always use RULE_VERSION, never this.
-RULE_REVISION=14
+RULE_REVISION=17
 
 # description of the package
 RULE_DESCRIPTION="Carbide package manager (carbide-pm.exe), version $RULE_VERSION"
@@ -136,7 +136,7 @@ RULE_SOURCES=(
 |repo=git\
 |module=$RULE_NAME-$RULE_VERSION\
 |branch=main\
-|rev=d08124af4529c8f2b5c21ed703e16c1d79d45734"
+|rev=48b4689034dd1cf5db7a621f65f5e8c6dea1dd56"
 )
 
 # these commands will be executed after downloading the sources.
