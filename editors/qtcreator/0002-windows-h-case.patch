@@ -1,0 +1,33 @@
+--- a/src/libs/3rdparty/ui_watchdog/uiwatchdog.h
++++ b/src/libs/3rdparty/ui_watchdog/uiwatchdog.h
+@@ -18,7 +18,7 @@
+ #include <QTimer>
+ 
+ #ifdef Q_OS_WIN
+-#include <Windows.h>
++#include <windows.h>
+ #endif
+ 
+ #define MAX_TIME_BLOCKED 300 // ms
+--- a/src/tools/qmlpuppet/qmlpuppet/qmlpuppet.cpp
++++ b/src/tools/qmlpuppet/qmlpuppet/qmlpuppet.cpp
+@@ -18,7 +18,7 @@
+ #include <QSettings>
+ 
+ #if defined(Q_OS_WIN) && defined(QT_NO_DEBUG)
+-    #include <Windows.h>
++    #include <windows.h>
+ #endif
+ 
+ void QmlPuppet::initCoreApp()
+--- a/src/libs/utils/qtcassert.cpp
++++ b/src/libs/utils/qtcassert.cpp
+@@ -18,7 +18,7 @@
+ #define OUT
+ #define IN
+ #endif
+-#include <Windows.h>
++#include <windows.h>
+ #include <DbgHelp.h>
+ #endif
+ 

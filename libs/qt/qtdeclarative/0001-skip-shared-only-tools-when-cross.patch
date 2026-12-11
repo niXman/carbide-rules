@@ -1,0 +1,29 @@
+--- a/tools/CMakeLists.txt	2026-11-16 18:52:01.000000000 +0200
++++ b/tools/CMakeLists.txt	2026-12-09 03:18:59.105249491 +0200
+@@ -40,14 +40,15 @@
+     if(QT_FEATURE_qml_preview)
+         add_subdirectory(qmlpreview)
+     endif()
+-    if(QT_BUILD_SHARED_LIBS AND TARGET Qt::Quick)
++    if(QT_BUILD_SHARED_LIBS AND TARGET Qt::Quick AND NOT CMAKE_CROSSCOMPILING)
+         add_subdirectory(qmlscene)
+         add_subdirectory(qmltime)
+     endif()
+     if(QT_BUILD_SHARED_LIBS
+         AND QT_FEATURE_process
+         AND QT_FEATURE_regularexpression
+-        AND TARGET Qt::Quick)
++        AND TARGET Qt::Quick
++        AND NOT CMAKE_CROSSCOMPILING)
+         add_subdirectory(qmlplugindump)
+     endif()
+     if(TARGET Qt::QuickTest)
+@@ -71,7 +72,7 @@
+         add_subdirectory(qmleasing)
+     endif()
+ 
+-    if(TARGET Qt::Quick AND QT_FEATURE_quick_vectorimage)
++    if(TARGET Qt::Quick AND QT_FEATURE_quick_vectorimage AND NOT CMAKE_CROSSCOMPILING)
+         add_subdirectory(svgtoqml)
+     endif()
+ endif() # NOT (ANDROID OR WASM OR IOS OR rtems OR OHOS)

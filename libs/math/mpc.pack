@@ -86,6 +86,12 @@ RULE_VERSION="1.3.1"
 # bump when the build inputs change but RULE_VERSION stays the same.
 # reset to 0 when RULE_VERSION grows.
 # source directories and tarball URLs always use RULE_VERSION, never this.
+# if the program must report the revision, pass it to the build system as a variable
+# (for example -D<NAME>_REVISION=$RULE_REVISION for cmake) and let the project write it into one
+# generated source file or header (configure_file) that only a few translation units
+# include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
+# CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
+# rebuilds every translation unit on each revision bump.
 RULE_REVISION=0
 
 # description of the package
@@ -106,7 +112,8 @@ RULE_SRC_DIR="$RULE_CATEGORY/$RULE_NAME-$RULE_VERSION"
 # a list of URLs pointing to archives and/or a repository with source code.
 # in most cases only one URL will be listed.
 # each URL can have additional options specified after the URL and separated by
-# the '|' (pipe) character, without using spaces: repo, module, branch, rev, dir, subdir, dest, sha256.
+# the '|' (pipe) character, without using spaces:
+# repo, module, branch, rev, tag, depth, full, dir, subdir, dest, sha256.
 #
 # the 'repo' option specifies the version control system. the only supported value is 'git'.
 # if the URL points to an archive with source code - this option should not be specified.
@@ -118,8 +125,19 @@ RULE_SRC_DIR="$RULE_CATEGORY/$RULE_NAME-$RULE_VERSION"
 # the 'rev' option specifies the git commit to check out (git checkout --detach).
 # if the URL points to an archive with source code - this option should not be specified.
 #
+# the 'tag' option specifies the git tag to check out (shallow fetch of that tag, then
+# git checkout --detach). it is an alternative to 'rev': both options cannot be used together.
+# if the URL points to an archive with source code - this option should not be specified.
+#
+# the 'depth' option is for git sources only. it is passed to git fetch/clone --depth.
+# default is 1 (shallow). use depth=0 for a full history clone.
+#
+# the 'full' option is for git sources only. full=yes is an alias for depth=0.
+# full=yes together with a non-zero depth= is refused.
+#
 # the 'branch' option specifies the branch in the Git repository you want to use.
 # if the URL points to an archive with source code - this option should not be specified.
+# git clones use --single-branch (only the requested branch/tag tip).
 #
 # the 'dir' option specifies the name of the directory into which the source codes
 # will be downloaded (and unpacked, if the source codes are in an archive).
