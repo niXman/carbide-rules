@@ -1,0 +1,13 @@
+--- a/bpgdec.c
++++ b/bpgdec.c
+@@ -25,6 +25,10 @@
+ #include <stdlib.h>
+ #include <stdio.h>
+ #include <math.h>
++#ifdef _WIN32
++#include <string.h>
++#define strcasecmp _stricmp
++#endif
+ #include <getopt.h>
+ #include <inttypes.h>
+ 

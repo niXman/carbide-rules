@@ -93,7 +93,7 @@ RULE_VERSION="6.12.1"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=2
+RULE_REVISION=5
 
 # description of the package
 RULE_DESCRIPTION="MinGW Qt $RULE_VERSION qtbase (Core, Gui, Widgets, Network, ...)"
@@ -348,6 +348,8 @@ function _qtbase_relocate_install() {
     done < <(find mkspecs -type f \( -name '*.pri' -o -name '*.prl' -o -name '*.conf' \) \
         -print0 2>/dev/null)
 
+    printf '%s\n' '[Paths]' 'Prefix=..' > bin/qt.conf || return 1
+
     return 0
 }
 
@@ -375,7 +377,25 @@ cb_add_artifact_rt \
     "rev=$RULE_REVISION" \
     "archive=lib$RULE_NAME-$RULE_VERSION-$RULE_REVISION.7z" \
     "include=bin/Qt6*.dll" \
-    "include=plugins/*/*.dll"
+    "include=bin/qt.conf" \
+    "include=plugins/*/*.dll" \
+    "deps=libs/compression/brotli.pack#rt" \
+    "deps=libs/compression/zlib.pack#rt" \
+    "deps=archivers/zstd.pack#rt" \
+    "deps=libs/cryptography/libb2.pack#rt" \
+    "deps=libs/cryptography/openssl.pack#rt" \
+    "deps=libs/db/sqlite3.pack#rt" \
+    "deps=libs/fonts/freetype.pack#rt" \
+    "deps=libs/fonts/harfbuzz.pack#rt" \
+    "deps=libs/i18n/icu.pack#rt" \
+    "deps=libs/image/libjpeg-turbo.pack#rt" \
+    "deps=libs/image/libpng.pack#rt" \
+    "deps=libs/math/double-conversion.pack#rt" \
+    "deps=libs/regex/pcre2.pack#rt" \
+    "deps=libs/text/md4c.pack#rt" \
+    "deps=runtime/libgcc-s.pack#rt" \
+    "deps=runtime/libstdc++.pack#rt" \
+    "deps=runtime/mcfgthread.pack#rt"
 
 cb_add_artifact_dev \
     "id=dev" \
@@ -394,17 +414,17 @@ cb_add_artifact_dev \
     "include=lib/*.a" \
     "include=plugins/*/*.a" \
     "include=plugins/*/objects-Release/*" \
+    "deps=libs/qt/$RULE_NAME.pack#exe" \
     "deps-shared=libs/qt/$RULE_NAME.pack#rt"
 
 cb_add_artifact_exe \
     "id=exe" \
-    "desc=Qt $RULE_VERSION qtbase MinGW tools (qmake, qtpaths, ...)" \
+    "desc=Qt $RULE_VERSION qtbase MinGW tools (moc, rcc, uic, syncqt, qmake, ...)" \
     "variant=both" \
     "rev=$RULE_REVISION" \
     "archive=$RULE_NAME-$RULE_VERSION-$RULE_REVISION.7z" \
-    "include=bin/qmake*.exe" \
-    "include=bin/qtpaths*.exe" \
-    "include=bin/windeployqt*.exe" \
+    "include=bin/*.exe" \
+    "include=libexec/*" \
     "deps-shared=libs/qt/$RULE_NAME.pack#rt"
 
 cb_add_artifact_doc \

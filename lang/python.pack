@@ -306,6 +306,8 @@ RULE_PATCHES=(
 # the unpacked source tree, one directory under RULE_SRC_DIR.
 RULE_EXEC_BEFORE_CONFIGURE=(
     "autoreconf -vfi"
+    "command -v \"$RULE_NAME${RULE_VERSION%.*}\" >/dev/null \
+        || cb_die \"building python $RULE_VERSION needs host \\\"$RULE_NAME${RULE_VERSION%.*}\\\" in PATH\" 1"
 )
 
 # run configure script
@@ -320,15 +322,15 @@ RULE_CONFIGURE_VARS=(
 # the configure script name.
 RULE_CONFIGURE_NAME="configure"
 
+_python_build_python=$(command -v "$RULE_NAME${RULE_VERSION%.*}" || true)
+
 # additional configure flags
 RULE_CONFIGURE_FLAGS=(
     --host=$CB_ID_TARGET
     --build=$CB_ID_BUILD
     --prefix=$(cb_get_prefix_dir "${@}")
-    --with-build-python=$(command -v "$RULE_NAME${RULE_VERSION%.*}" || command -v python3)
+    --with-build-python=$_python_build_python
     $(cb_put_if_static_shared "$*" "--disable-shared" "--enable-shared")
-    # MinGW: --disable-shared alone still builds .pyd against libpython.a (racy / huge).
-    # Force stdlib modules builtin via Modules/Setup.stdlib (*static*).
     $(cb_put_if_static_build "$*" "MODULE_BUILDTYPE=static")
     --with-system-expat
     --with-system-ffi

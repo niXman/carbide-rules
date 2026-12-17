@@ -1,0 +1,181 @@
+--- a/src/plugins/qtsupport/qtoptionspage.cpp
++++ b/src/plugins/qtsupport/qtoptionspage.cpp
+@@ -27,7 +27,9 @@
+ #include <utils/hostosinfo.h>
+ #include <utils/layoutbuilder.h>
+ #include <utils/pathchooser.h>
++#include <utils/persistentsettings.h>
+ #include <utils/qtcassert.h>
++#include <utils/store.h>
+ #include <utils/utilsicons.h>
+ #include <utils/variablechooser.h>
+ 
+@@ -1000,26 +1002,95 @@
+     });
+ }
+ 
++static FilePath qmakeInQtPrefix(const FilePath &qtDir)
++{
++    const FilePath binDir = qtDir / "bin";
++    const QStringList names = {"qmake", "qmake.exe", "qtpaths", "qtpaths.exe"};
++    for (const QString &name : names) {
++        const FilePath candidate = binDir / name;
++        if (candidate.isExecutableFile())
++            return candidate;
++    }
++    return {};
++}
++
++static FilePath ensureQmakePrefixLinkSettings(const FilePath &qtDir)
++{
++    const FilePath qmake = qmakeInQtPrefix(qtDir);
++    if (qmake.isEmpty())
++        return {};
++
++    const FilePath settingsDir = qtDir;
++    const FilePath iniFile = settingsFile(settingsDir.path());
++    if (!iniFile.parentDir().ensureWritableDir())
++        return {};
++
++    if (!iniFile.exists()) {
++        QSettings marker(iniFile.toFSPathString(), QSettings::IniFormat);
++        marker.setValue("Carbide/QtPrefix", qtDir.toFSPathString());
++        marker.sync();
++        if (marker.status() != QSettings::NoError)
++            return {};
++    }
++
++    const FilePath versionsFile = settingsDir / QCoreApplication::organizationName()
++                                  / "qtcreator" / "qtversion.xml";
++    if (!versionsFile.parentDir().ensureWritableDir())
++        return {};
++
++    Store versionMap;
++    versionMap.insert("Id", -1);
++    versionMap.insert("Name", QString("Qt %{Qt:Version}"));
++    versionMap.insert("QMakePath", qmake.toSettings());
++    versionMap.insert("QtVersion.Type", QString::fromLatin1(Constants::DESKTOPQT));
++    versionMap.insert("autodetectionSource",
++                      QString("SDK.carbide." + qtDir.path()));
++    versionMap.insert("isAutodetected", true);
++
++    Store data;
++    data.insert(numberedKey("QtVersion.", 0), variantFromStore(versionMap));
++    data.insert("Version", 1);
++
++    PersistentSettingsWriter writer(versionsFile, "QtCreatorQtVersions");
++    if (!writer.save(data, false))
++        return {};
++
++    return settingsDir;
++}
++
+ static FancyLineEdit::AsyncValidationResult validateQtInstallDir(const QString &input,
+                                                                  const FilePath &baseDirectory)
+ {
+     const FilePath qtDir = FilePath::fromUserInput(input);
+-    if (settingsDirForQtDir(baseDirectory, qtDir).isEmpty()) {
+-        const FilePaths filesToCheck = settingsFilesToCheck() + qtversionFilesToCheck();
+-        return make_unexpected(
+-            "<html><body>"
+-            + ::QtSupport::Tr::tr("Qt installation information was not found in \"%1\". "
+-                                  "Choose a directory that contains one of the files %2")
+-                  .arg(qtDir.toUserOutput(), "<pre>" +
+-                            FilePath::formatFilePaths(filesToCheck, "\n") + "</pre>"));
+-    }
+-    return input;
++    if (!settingsDirForQtDir(baseDirectory, qtDir).isEmpty()
++        || !qmakeInQtPrefix(baseDirectory.resolvePath(qtDir)).isEmpty()) {
++        return input;
++    }
++    const FilePaths filesToCheck = settingsFilesToCheck() + qtversionFilesToCheck();
++    return make_unexpected(
++        "<html><body>"
++        + ::QtSupport::Tr::tr(
++              "Qt installation information was not found in \"%1\". "
++              "Choose a directory that contains one of the files %2, "
++              "or a Qt prefix with bin/qmake (Carbide shared/static).")
++              .arg(qtDir.toUserOutput(),
++                   "<pre>" + FilePath::formatFilePaths(filesToCheck, "\n") + "</pre>"));
+ }
+ 
+ static FilePath defaultQtInstallationPath()
+ {
+-    if (HostOsInfo::isWindowsHost())
+-        return FilePath::fromString({"C:/Qt"});
++    if (HostOsInfo::isWindowsHost()) {
++        const FilePath appDir = FilePath::fromUserInput(QCoreApplication::applicationDirPath());
++        if (appDir.fileName().compare("bin", Qt::CaseInsensitive) == 0) {
++            const FilePath prefix = appDir.parentDir();
++            if (!qmakeInQtPrefix(prefix).isEmpty()
++                || prefix.fileName().compare("shared", Qt::CaseInsensitive) == 0
++                || prefix.fileName().compare("static", Qt::CaseInsensitive) == 0) {
++                return prefix;
++            }
++        }
++        return FilePath::fromString({"C:/carbide-x64/shared"});
++    }
+     return FileUtils::homePath() / "Qt";
+ }
+ 
+@@ -1034,7 +1105,8 @@
+     tipLabel->setWordWrap(true);
+     auto pathLabel = new QLabel(Tr::tr("Qt installation path:"));
+     pathLabel->setToolTip(
+-        Tr::tr("Choose the Qt installation directory, or a directory that contains \"%1\".")
++        Tr::tr("Choose the Qt installation directory, a directory that contains \"%1\", "
++               "or a Qt prefix with bin/qmake (Carbide shared/static).")
+             .arg(settingsFile("").toUserOutput()));
+     auto pathInput = new PathChooser;
+     pathInput->setExpectedKind(PathChooser::ExistingDirectory);
+@@ -1093,23 +1165,34 @@
+     dialog.setMinimumWidth(520);
+     dialog.exec();
+     if (dialog.result() == QDialog::Accepted) {
+-        const FilePath settingsDir = settingsDirForQtDir(pathInput->baseDirectory(),
+-                                                         pathInput->unexpandedFilePath());
+-        if (QTC_GUARD(!settingsDir.isEmpty())) {
+-            const FilePath settingsFilePath = settingsFile(ICore::resourcePath().path());
+-            QSettings settings(settingsFilePath.toFSPathString(), QSettings::IniFormat);
+-            settings.setValue(kInstallSettingsKey, settingsDir.toVariant());
+-            settings.sync();
+-            if (settings.status() == QSettings::AccessError) {
+-                QMessageBox::critical(ICore::dialogParent(),
+-                                      Tr::tr("Error Linking With Qt"),
+-                                      Tr::tr("Could not write to \"%1\".")
+-                                        .arg(settingsFilePath.toUserOutput()));
+-                return;
+-            }
+-
+-            askForRestart = true;
++        const FilePath qtDir = pathInput->baseDirectory().resolvePath(
++            pathInput->unexpandedFilePath());
++        FilePath settingsDir = settingsDirForQtDir(pathInput->baseDirectory(),
++                                                   pathInput->unexpandedFilePath());
++        if (settingsDir.isEmpty())
++            settingsDir = ensureQmakePrefixLinkSettings(qtDir);
++        if (settingsDir.isEmpty()) {
++            QMessageBox::critical(
++                ICore::dialogParent(),
++                Tr::tr("Error Linking With Qt"),
++                Tr::tr("Could not register Qt from \"%1\". "
++                       "Need installer metadata or a usable bin/qmake.")
++                    .arg(qtDir.toUserOutput()));
++            return;
++        }
++        const FilePath settingsFilePath = settingsFile(ICore::resourcePath().path());
++        QSettings settings(settingsFilePath.toFSPathString(), QSettings::IniFormat);
++        settings.setValue(kInstallSettingsKey, settingsDir.toVariant());
++        settings.sync();
++        if (settings.status() == QSettings::AccessError) {
++            QMessageBox::critical(ICore::dialogParent(),
++                                  Tr::tr("Error Linking With Qt"),
++                                  Tr::tr("Could not write to \"%1\".")
++                                    .arg(settingsFilePath.toUserOutput()));
++            return;
+         }
++
++        askForRestart = true;
+     }
+     if (askForRestart)
+         ICore::askForRestart(restartText);

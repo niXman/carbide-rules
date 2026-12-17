@@ -1,0 +1,108 @@
+--- a/Makefile
++++ b/Makefile
+@@ -9,7 +9,7 @@
+ # Enable the JCTVC code (best quality but slow) for the encoder
+ #USE_JCTVC=y
+ # Compile bpgview (SDL and SDL_image libraries needed)
+-USE_BPGVIEW=y
++#USE_BPGVIEW=y
+ # Enable it to use bit depths > 12 (need more tests to validate encoder)
+ #USE_JCTVC_HIGH_BIT_DEPTH=y
+ # Enable the cross compilation for Windows
+@@ -23,11 +23,11 @@
+ #################################
+ 
+ ifdef CONFIG_WIN32
+-CROSS_PREFIX:=x86_64-w64-mingw32-
++CROSS_PREFIX ?= x86_64-w64-mingw32-
+ #CROSS_PREFIX=i686-w64-mingw32-
+ EXE:=.exe
+ else
+-CROSS_PREFIX:=
++CROSS_PREFIX ?=
+ EXE:=
+ endif
+ 
+@@ -63,6 +63,11 @@
+ CFLAGS+=-g
+ CXXFLAGS=$(CFLAGS)
+ 
++# optional extras from the packager (include paths, -static, ...)
++CFLAGS+=-I$(prefix)/include $(EXTRA_CFLAGS)
++CXXFLAGS+=-I$(prefix)/include $(EXTRA_CFLAGS)
++LDFLAGS+=-L$(prefix)/lib $(EXTRA_LDFLAGS)
++
+ PROGS=bpgdec$(EXE) bpgenc$(EXE)
+ ifdef USE_BPGVIEW
+ PROGS+=bpgview$(EXE)
+@@ -166,8 +171,8 @@
+ 
+ ifdef CONFIG_WIN32
+ 
+-BPGDEC_LIBS:=-lpng -lz
+-BPGENC_LIBS+=-lpng -ljpeg -lz
++BPGDEC_LIBS:=-lpng16 -lz
++BPGENC_LIBS+=-lpng16 -ljpeg -lz
+ BPGVIEW_LIBS:=-lmingw32 -lSDLmain -lSDL_image -lSDL -mwindows
+ 
+ else
+@@ -187,11 +192,24 @@
+ 
+ bpgenc.o: CFLAGS+=-Wno-unused-but-set-variable
+ 
+-libbpg.a: $(LIBBPG_OBJS) 
++libbpg.a: $(LIBBPG_OBJS)
+ 	$(AR) rcs $@ $^
+ 
++# USE_SHARED=y: Windows DLL + import lib; bpgdec links the DLL (not libbpg.a).
++ifdef USE_SHARED
++LIBBPG_SHARED:=libbpg-0.dll
++LIBBPG_IMPLIB:=libbpg.dll.a
++
++$(LIBBPG_SHARED) $(LIBBPG_IMPLIB): $(LIBBPG_OBJS)
++	$(CC) -shared $(LDFLAGS) -Wl,--export-all-symbols -Wl,--out-implib,$(LIBBPG_IMPLIB) \
++		-o $(LIBBPG_SHARED) $(LIBBPG_OBJS)
++
++bpgdec$(EXE): bpgdec.o $(LIBBPG_SHARED) $(LIBBPG_IMPLIB)
++	$(CC) $(LDFLAGS) -o $@ bpgdec.o -L. -lbpg $(BPGDEC_LIBS)
++else
+ bpgdec$(EXE): bpgdec.o libbpg.a
+ 	$(CC) $(LDFLAGS) -o $@ $^ $(BPGDEC_LIBS)
++endif
+ 
+ bpgenc$(EXE): $(BPGENC_OBJS)
+ 	$(CXX) $(LDFLAGS) -o $@ $^ $(BPGENC_LIBS)
+@@ -213,14 +231,30 @@
+ 	size bpgdec libbpg.o libavcodec/*.o libavutil/*.o | sort -n
+ 	gzip < bpgdec | wc
+ 
+-install: bpgenc bpgdec
+-	install -s -m 755 $^ $(prefix)/bin
++ifdef USE_SHARED
++install: bpgenc$(EXE) bpgdec$(EXE) $(LIBBPG_SHARED) $(LIBBPG_IMPLIB)
++	install -d $(DESTDIR)$(prefix)/bin
++	install -d $(DESTDIR)$(prefix)/lib
++	install -d $(DESTDIR)$(prefix)/include
++	install -m 755 bpgenc$(EXE) bpgdec$(EXE) $(DESTDIR)$(prefix)/bin
++	install -m 755 $(LIBBPG_SHARED) $(DESTDIR)$(prefix)/bin
++	install -m 644 $(LIBBPG_IMPLIB) $(DESTDIR)$(prefix)/lib
++	install -m 644 libbpg.h $(DESTDIR)$(prefix)/include
++else
++install: bpgenc$(EXE) bpgdec$(EXE) libbpg.a
++	install -d $(DESTDIR)$(prefix)/bin
++	install -d $(DESTDIR)$(prefix)/lib
++	install -d $(DESTDIR)$(prefix)/include
++	install -m 755 bpgenc$(EXE) bpgdec$(EXE) $(DESTDIR)$(prefix)/bin
++	install -m 644 libbpg.a $(DESTDIR)$(prefix)/lib
++	install -m 644 libbpg.h $(DESTDIR)$(prefix)/include
++endif
+ 
+ CLEAN_DIRS=doc html libavcodec libavutil \
+      jctvc jctvc/TLibEncoder jctvc/TLibVideoIO jctvc/TLibCommon jctvc/libmd5
+ 
+ clean: x265_clean
+-	rm -f $(PROGS) *.o *.a *.d *~ $(addsuffix /*.o, $(CLEAN_DIRS)) \
++	rm -f $(PROGS) *.o *.a *.d *.dll *~ $(addsuffix /*.o, $(CLEAN_DIRS)) \
+           $(addsuffix /*.d, $(CLEAN_DIRS)) $(addsuffix /*~, $(CLEAN_DIRS)) \
+           $(addsuffix /*.a, $(CLEAN_DIRS))
+ 

@@ -91,7 +91,7 @@ RULE_VERSION="18.0.2"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=1
+RULE_REVISION=4
 
 # description of the package
 RULE_DESCRIPTION="Qt Creator $RULE_VERSION IDE (MinGW shared)"
@@ -186,6 +186,7 @@ RULE_PATCHES=(
     0002-windows-h-case.patch
     0003-highlightersettings-qfile-copy-qt612.patch
     0004-changestyleaction-append-qt612.patch
+    0005-link-with-qt-accept-qmake-prefix.patch
 )
 
 # list of commands to be executed before configure script.
@@ -315,6 +316,7 @@ cb_add_artifact_exe \
     "include=libexec/qtcreator/*" \
     "deps=editors/$RULE_NAME.pack#rt" \
     "deps=editors/$RULE_NAME.pack#data" \
+    "deps=libs/qt/qtbase.pack#exe" \
     "deps=libs/qt/qtbase.pack#rt" \
     "deps=libs/qt/qtsvg.pack#rt" \
     "deps=libs/qt/qtdeclarative.pack#rt" \
