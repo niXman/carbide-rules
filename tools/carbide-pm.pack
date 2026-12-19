@@ -177,7 +177,7 @@ RULE_BUILD_DEPS=(
     libs/cryptography/openssl.pack
     libs/boost/boost.pack#libboost-dev
     libs/cli/cmdargs.pack
-    libs/parsgens/jsonrefl.pack
+    libs/json/jsonrefl.pack
 )
 
 # list of patches

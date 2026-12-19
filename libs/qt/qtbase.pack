@@ -93,7 +93,7 @@ RULE_VERSION="6.12.1"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=5
+RULE_REVISION=6
 
 # description of the package
 RULE_DESCRIPTION="MinGW Qt $RULE_VERSION qtbase (Core, Gui, Widgets, Network, ...)"
@@ -182,7 +182,7 @@ RULE_BUILD_DEPS=(
     libs/image/libpng.pack
     libs/image/libjpeg-turbo.pack
     libs/math/double-conversion.pack
-    libs/text/md4c.pack
+    libs/markdown/md4c.pack
     libs/i18n/icu.pack
     libs/cryptography/openssl.pack
     libs/db/sqlite3.pack
@@ -392,7 +392,7 @@ cb_add_artifact_rt \
     "deps=libs/image/libpng.pack#rt" \
     "deps=libs/math/double-conversion.pack#rt" \
     "deps=libs/regex/pcre2.pack#rt" \
-    "deps=libs/text/md4c.pack#rt" \
+    "deps=libs/markdown/md4c.pack#rt" \
     "deps=runtime/libgcc-s.pack#rt" \
     "deps=runtime/libstdc++.pack#rt" \
     "deps=runtime/mcfgthread.pack#rt"

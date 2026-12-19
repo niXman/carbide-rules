@@ -286,7 +286,7 @@ cb_add_artifact_exe \
     "rev=$RULE_REVISION" \
     "archive=$RULE_NAME-$RULE_VERSION-$RULE_REVISION.7z" \
     "include=bin/md2html.exe" \
-    "deps-shared=libs/text/$RULE_NAME.pack#rt"
+    "deps-shared=libs/markdown/$RULE_NAME.pack#rt"
 
 cb_add_artifact_rt \
     "id=rt" \
@@ -309,8 +309,8 @@ cb_add_artifact_dev \
     "include-shared=lib/*.dll.a" \
     "include-static=lib/*.a" \
     "exclude-static=*.dll.a" \
-    "deps-shared=libs/text/$RULE_NAME.pack#rt" \
-    "deps=libs/text/$RULE_NAME.pack#doc"
+    "deps-shared=libs/markdown/$RULE_NAME.pack#rt" \
+    "deps=libs/markdown/$RULE_NAME.pack#doc"
 
 cb_add_artifact_doc \
     "id=doc" \

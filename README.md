@@ -11,5 +11,3 @@ prefix = FHS (`bin`, `lib`, `include`, `share`, `etc`)
 user data = `{root}/home/<user>/`
 
 launch env = `HOME` / `PATH` / `MANPATH` / `XDG_*`
-
-Keep `carbide/installer/TZ.md` in sync when that file is updated.
