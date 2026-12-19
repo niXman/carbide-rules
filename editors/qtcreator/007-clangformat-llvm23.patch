@@ -1,0 +1,91 @@
+--- a/src/plugins/clangformat/clangformatutils.cpp
++++ b/src/plugins/clangformat/clangformatutils.cpp
+@@ -43,7 +43,12 @@
+ #else
+     style.AlignAfterOpenBracket = FormatStyle::BAS_Align;
+ #endif
+-#if LLVM_VERSION_MAJOR >= 20
++#if LLVM_VERSION_MAJOR >= 23
++    style.AlignConsecutiveAssignments
++        = {false, false, false, false, false, false, false, false};
++    style.AlignConsecutiveDeclarations
++        = {false, false, false, false, false, false, false, false};
++#elif LLVM_VERSION_MAJOR >= 20
+     style.AlignConsecutiveAssignments = {false, false, false, false, false, false, false};
+     style.AlignConsecutiveDeclarations = {false, false, false, false, false, false, false};
+ #elif LLVM_VERSION_MAJOR >= 18
+@@ -58,7 +63,9 @@
+ #endif
+     style.AlignEscapedNewlines = FormatStyle::ENAS_DontAlign;
+     style.AlignOperands = FormatStyle::OAS_Align;
+-#if LLVM_VERSION_MAJOR >= 16
++#if LLVM_VERSION_MAJOR >= 23
++    style.AlignTrailingComments = {FormatStyle::TCAS_Always, 0, true};
++#elif LLVM_VERSION_MAJOR >= 16
+     style.AlignTrailingComments = {FormatStyle::TCAS_Always, 0};
+ #else
+     style.AlignTrailingComments = true;
+@@ -66,7 +73,12 @@
+     style.AllowAllParametersOfDeclarationOnNextLine = true;
+     style.AllowShortBlocksOnASingleLine = FormatStyle::SBS_Never;
+     style.AllowShortCaseLabelsOnASingleLine = false;
++#if LLVM_VERSION_MAJOR >= 23
++    style.AllowShortFunctionsOnASingleLine
++        = FormatStyle::ShortFunctionStyle::setEmptyAndInline();
++#else
+     style.AllowShortFunctionsOnASingleLine = FormatStyle::SFS_Inline;
++#endif
+     style.AllowShortIfStatementsOnASingleLine = FormatStyle::SIS_Never;
+     style.AllowShortLoopsOnASingleLine = false;
+     style.AlwaysBreakBeforeMultilineStrings = false;
+@@ -77,10 +89,14 @@
+     style.AlwaysBreakAfterReturnType = FormatStyle::RTBS_None;
+     style.AlwaysBreakTemplateDeclarations = FormatStyle::BTDS_Yes;
+ #endif
++#if LLVM_VERSION_MAJOR >= 23
++    style.PackArguments = {FormatStyle::BPAS_OnePerLine, 0};
++    style.PackParameters = {FormatStyle::BPPS_OnePerLine, 0};
++#elif LLVM_VERSION_MAJOR >= 20
+     style.BinPackArguments = false;
+-#if LLVM_VERSION_MAJOR >= 20
+     style.BinPackParameters = FormatStyle::BPPS_OnePerLine;
+ #else
++    style.BinPackArguments = false;
+     style.BinPackParameters = false;
+ #endif
+     style.BraceWrapping.AfterClass = true;
+@@ -156,7 +172,9 @@
+ #else
+     style.ReflowComments = false;
+ #endif
+-#if LLVM_VERSION_MAJOR > 20
++#if LLVM_VERSION_MAJOR >= 23
++    style.SortIncludes = {.Enabled = true, .IgnoreCase = false, .IgnoreExtension = false};
++#elif LLVM_VERSION_MAJOR > 20
+     style.SortIncludes = {.Enabled = true, .IgnoreCase = false};
+ #else
+     style.SortIncludes = FormatStyle::SI_CaseSensitive;
+--- a/src/plugins/clangformat/clangformatbaseindenter.cpp
++++ b/src/plugins/clangformat/clangformatbaseindenter.cpp
+@@ -45,7 +45,9 @@
+                                           ReplacementsToKeep replacementsToKeep)
+ {
+     style.MaxEmptyLinesToKeep = 100;
+-#if LLVM_VERSION_MAJOR > 20
++#if LLVM_VERSION_MAJOR >= 23
++    style.SortIncludes = {.Enabled = false, .IgnoreCase = false, .IgnoreExtension = false};
++#elif LLVM_VERSION_MAJOR > 20
+     style.SortIncludes = {.Enabled = false};
+ #else
+     style.SortIncludes = clang::format::FormatStyle::SI_Never;
+@@ -58,7 +60,9 @@
+ 
+     // This is a separate pass, don't do it unless it's the full formatting.
+     style.FixNamespaceComments = false;
+-#if LLVM_VERSION_MAJOR >= 16
++#if LLVM_VERSION_MAJOR >= 23
++    style.AlignTrailingComments = {clang::format::FormatStyle::TCAS_Never, 0, true};
++#elif LLVM_VERSION_MAJOR >= 16
+     style.AlignTrailingComments = {clang::format::FormatStyle::TCAS_Never, 0};
+ #else
+     style.AlignTrailingComments = false;

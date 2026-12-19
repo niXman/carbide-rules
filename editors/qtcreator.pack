@@ -91,7 +91,7 @@ RULE_VERSION="18.0.2"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=4
+RULE_REVISION=7
 
 # description of the package
 RULE_DESCRIPTION="Qt Creator $RULE_VERSION IDE (MinGW shared)"
@@ -178,15 +178,20 @@ RULE_BUILD_DEPS=(
     libs/qt/qtdeclarative.pack
     libs/qt/qttools.pack
     libs/qt/qt5compat.pack
+    libs/yaml/yaml-cpp.pack
+    toolchain/llvm.pack
 )
 
 # list of patches
 RULE_PATCHES=(
-    0001-stringtable-qt612-qarraydataops.patch
-    0002-windows-h-case.patch
-    0003-highlightersettings-qfile-copy-qt612.patch
-    0004-changestyleaction-append-qt612.patch
-    0005-link-with-qt-accept-qmake-prefix.patch
+    001-stringtable-qt612-qarraydataops.patch
+    002-windows-h-case.patch
+    003-highlightersettings-qfile-copy-qt612.patch
+    004-changestyleaction-append-qt612.patch
+    005-link-with-qt-accept-qmake-prefix.patch
+    006-clangtools-yaml-cpp-config.patch
+    007-clangformat-llvm23.patch
+    008-cross-windows-paths-before-project.patch
 )
 
 # list of commands to be executed before configure script.
@@ -236,9 +241,10 @@ RULE_CONFIGURE_FLAGS=(
     -DWITH_DOCS=OFF
     -DWITH_TESTS=OFF
     -DBUILD_DEVELOPER_DOCS=OFF
-    -DBUILD_PLUGIN_CLANGCODEMODEL=OFF
-    -DBUILD_PLUGIN_CLANGTOOLS=OFF
-    -DBUILD_PLUGIN_CLANGFORMAT=OFF
+    -DBUILD_PLUGIN_CLANGCODEMODEL=ON
+    -DBUILD_PLUGIN_CLANGTOOLS=ON
+    -DBUILD_PLUGIN_CLANGFORMAT=ON
+    -DCLANGTOOLING_LINK_CLANG_DYLIB=ON
     -DBUILD_PLUGIN_APPSTATISTICSMONITOR=OFF
     -DBUILD_EXECUTABLE_CMDBRIDGE=OFF
     -DQT_NO_PRIVATE_MODULE_WARNING=ON
@@ -311,9 +317,7 @@ cb_add_artifact_exe \
     "variant=shared" \
     "rev=$RULE_REVISION" \
     "archive=$RULE_NAME-$RULE_VERSION-$RULE_REVISION.7z" \
-    "include=bin/qtcreator.exe" \
-    "include=bin/*puppet*.exe" \
-    "include=libexec/qtcreator/*" \
+    "include=bin/*.exe" \
     "deps=editors/$RULE_NAME.pack#rt" \
     "deps=editors/$RULE_NAME.pack#data" \
     "deps=libs/qt/qtbase.pack#exe" \
@@ -322,6 +326,7 @@ cb_add_artifact_exe \
     "deps=libs/qt/qtdeclarative.pack#rt" \
     "deps=libs/qt/qttools.pack#rt" \
     "deps=libs/qt/qt5compat.pack#rt" \
+    "deps=toolchain/llvm.pack#clangd" \
     "deps=runtime/libstdc++.pack#rt" \
     "deps=runtime/libgcc-s.pack#rt" \
     "deps=runtime/mcfgthread.pack#rt"
@@ -342,6 +347,11 @@ cb_add_artifact_rt \
     "deps=libs/qt/qtdeclarative.pack#rt" \
     "deps=libs/qt/qttools.pack#rt" \
     "deps=libs/qt/qt5compat.pack#rt" \
+    "deps=libs/yaml/yaml-cpp.pack#rt" \
+    "deps=toolchain/llvm.pack#libclang-cpp" \
+    "deps=toolchain/llvm.pack#libllvm" \
+    "deps=toolchain/llvm.pack#clang-format" \
+    "deps=toolchain/llvm.pack#clang-tidy" \
     "deps=runtime/libstdc++.pack#rt" \
     "deps=runtime/libgcc-s.pack#rt" \
     "deps=runtime/mcfgthread.pack#rt"
@@ -365,6 +375,8 @@ cb_add_artifact_dev \
     "archive=lib$RULE_NAME-dev-$RULE_VERSION-$RULE_REVISION.7z" \
     "include=include/qtcreator/*" \
     "include=lib/cmake/QtCreator/*" \
+    "include=bin/*.a" \
+    "include=bin/*.dll.a" \
     "include=lib/qtcreator/*.a" \
     "include=lib/qtcreator/*.dll.a" \
     "include=lib/qtcreator/objects-Release/*" \
