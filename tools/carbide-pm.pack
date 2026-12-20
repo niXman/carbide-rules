@@ -90,7 +90,7 @@ RULE_VERSION="0.1.0"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=21
+RULE_REVISION=22
 
 # description of the package
 RULE_DESCRIPTION="Carbide package manager (carbide-pm.exe), version $RULE_VERSION"
