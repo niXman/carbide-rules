@@ -76,7 +76,7 @@ RULE_LICENSE=(
 # in cases where the library/program you are building consists of several modules located
 # in different archives or repositories with the source code - you must find out the
 # version of the library/program from the developers yourself and specify it.
-RULE_VERSION="0.1.0"
+RULE_VERSION="1.0.0"
 
 # carbide packaging revision (build-dir / destdir identity).
 # required non-negative integer. 0 is valid; omitting it aborts the build
@@ -90,7 +90,7 @@ RULE_VERSION="0.1.0"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=24
+RULE_REVISION=0
 
 # description of the package
 RULE_DESCRIPTION="Carbide package manager (carbide-pm.exe), version $RULE_VERSION"
@@ -154,7 +154,7 @@ RULE_SOURCES=(
 |repo=git\
 |module=$RULE_NAME-$RULE_VERSION\
 |branch=main\
-|rev=b0d2163ee1a064025b50a24297385e9ba31b10fb"
+|rev=b81aebfea75185ae7d9b3a5160ce6bd958268f44"
 )
 
 # these commands will be executed after downloading the sources.
