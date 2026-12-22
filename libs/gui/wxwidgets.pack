@@ -92,7 +92,7 @@ RULE_VERSION="3.2.12"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=2
+RULE_REVISION=3
 
 # description of the package
 RULE_DESCRIPTION="Cross-platform C++ GUI library (wxMSW), version $RULE_VERSION"
@@ -352,13 +352,13 @@ cb_add_artifact_dev \
     "include-static=lib/*.a" \
     "exclude-static=*.dll.a" \
     "deps-shared=libs/gui/$RULE_NAME.pack#rt" \
-    "deps-shared=archivers/xz.pack#rt" \
-    "deps-shared=libs/compression/zlib.pack#rt" \
-    "deps-shared=libs/xml/expat.pack#rt" \
-    "deps-shared=libs/regex/pcre2.pack#rt" \
-    "deps-shared=libs/image/libjpeg-turbo.pack#rt" \
-    "deps-shared=libs/image/libpng.pack#rt" \
-    "deps-shared=libs/image/libtiff.pack#rt" \
+    "deps-shared=archivers/xz.pack#dev" \
+    "deps-shared=libs/compression/zlib.pack#dev" \
+    "deps-shared=libs/xml/expat.pack#dev" \
+    "deps-shared=libs/regex/pcre2.pack#dev" \
+    "deps-shared=libs/image/libjpeg-turbo.pack#dev" \
+    "deps-shared=libs/image/libpng.pack#dev" \
+    "deps-shared=libs/image/libtiff.pack#dev" \
     "deps-shared=runtime/libstdc++.pack#rt" \
     "deps-static=archivers/xz.pack#dev" \
     "deps-static=libs/compression/zlib.pack#dev" \

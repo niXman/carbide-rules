@@ -92,7 +92,7 @@ RULE_VERSION="3.4.10"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=2
+RULE_REVISION=3
 
 # description of the package
 RULE_DESCRIPTION="SDL3_image image loading library, version $RULE_VERSION"
@@ -319,6 +319,11 @@ cb_add_artifact_dev \
     "include-shared=lib/libSDL3_image.dll.a" \
     "include-static=lib/libSDL3_image.a" \
     "exclude-static=*.dll.a" \
+    "deps=libs/sdl/sdl3.pack#dev" \
+    "deps=libs/image/libjpeg-turbo.pack#dev" \
+    "deps=libs/image/libpng.pack#dev" \
+    "deps=libs/image/libtiff.pack#dev" \
+    "deps=libs/image/libwebp.pack#dev" \
     "deps-shared=libs/sdl/$RULE_NAME.pack#rt"
 
 # **************************************************************************

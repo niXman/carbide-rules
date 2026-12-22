@@ -93,7 +93,7 @@ RULE_VERSION="6.12.1"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=1
+RULE_REVISION=2
 
 # description of the package
 RULE_DESCRIPTION="MinGW Qt $RULE_VERSION qt5compat (Core5Compat, GraphicalEffects)"
@@ -349,6 +349,7 @@ cb_add_artifact_rt \
     "archive=lib$RULE_NAME-$RULE_VERSION-$RULE_REVISION.7z" \
     "include=bin/Qt6Core5Compat*.dll" \
     "include=qml/Qt5Compat/*" \
+    "deps=libs/qt/qtbase.pack#rt" \
     "deps=libs/qt/qtdeclarative.pack#rt" \
     "deps=libs/charconv/libiconv.pack#rt"
 

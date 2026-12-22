@@ -93,7 +93,7 @@ RULE_VERSION="6.12.1"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=0
+RULE_REVISION=1
 
 # description of the package
 RULE_DESCRIPTION="MinGW Qt $RULE_VERSION qtpositioning (Positioning, PositioningQuick)"
@@ -335,6 +335,7 @@ cb_add_artifact_rt \
     "include=bin/Qt6Positioning*.dll" \
     "include=plugins/position/*" \
     "include=qml/QtPositioning/*" \
+    "deps=libs/qt/qtbase.pack#rt" \
     "deps=libs/qt/qtdeclarative.pack#rt"
 
 cb_add_artifact_dev \

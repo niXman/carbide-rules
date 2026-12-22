@@ -92,7 +92,7 @@ RULE_VERSION="16.2.0"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=2
+RULE_REVISION=3
 
 # description of the package
 RULE_DESCRIPTION="MinGW-W64 native C/C++ compiler and binutils (GCC), version $RULE_VERSION"
@@ -402,7 +402,10 @@ cb_add_artifact_exe \
     "exclude=lib/gcc/$CB_ID_TARGET/*/libubsan*" \
     "exclude=lib/gcc/$CB_ID_TARGET/*/include/sanitizer/*" \
     "exclude=lib/gcc/$CB_ID_TARGET/*/include/omp.h" \
+    "exclude=lib/gcc/$CB_ID_TARGET/*/include/quadmath.h" \
+    "exclude=lib/gcc/$CB_ID_TARGET/*/include/quadmath_weak.h" \
     "deps=toolchain/binutils.pack#exe" \
+    "deps=runtime/libquadmath.pack#dev" \
     "deps=runtime/mcfgthread.pack#dev" \
     "deps=runtime/mingw-w64-crt.pack#dev" \
     "deps=runtime/mingw-w64-api.pack#dev" \

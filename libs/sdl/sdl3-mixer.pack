@@ -92,7 +92,7 @@ RULE_VERSION="3.2.6"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=1
+RULE_REVISION=2
 
 # description of the package
 RULE_DESCRIPTION="SDL3_mixer audio mixing library, version $RULE_VERSION"
@@ -320,6 +320,7 @@ cb_add_artifact_dev \
     "include-shared=lib/libSDL3_mixer.dll.a" \
     "include-static=lib/libSDL3_mixer.a" \
     "exclude-static=*.dll.a" \
+    "deps=libs/sdl/sdl3.pack#dev" \
     "deps-shared=libs/sdl/$RULE_NAME.pack#rt"
 
 # **************************************************************************

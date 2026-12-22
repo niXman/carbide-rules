@@ -91,7 +91,7 @@ RULE_VERSION="0.1.0"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=2
+RULE_REVISION=3
 
 # description of the package
 RULE_DESCRIPTION="Read .pc files and print compiler and linker flags, version $RULE_VERSION"
@@ -151,7 +151,7 @@ RULE_SRC_DIR="$RULE_CATEGORY/$RULE_NAME-$RULE_VERSION"
 # the 'sha256' option specifies the sha256 summ of the archive with source code.
 # required for all archives with source codes.
 RULE_SOURCES=(
-    "https://github.com/niXman/carbide-pkgconf.git|repo=git|module=$RULE_NAME-$RULE_VERSION|branch=main|rev=b355197d92067d343f16bd8ad2a0e341607572c0"
+    "https://github.com/niXman/carbide-pkgconf.git|repo=git|module=$RULE_NAME-$RULE_VERSION|branch=main|rev=604713b1e3d40d2b3152c25a72a207ad34c7bcb2"
 )
 
 # these commands will be executed after downloading the sources.

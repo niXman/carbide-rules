@@ -93,7 +93,7 @@ RULE_VERSION="6.12.1"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=2
+RULE_REVISION=3
 
 # description of the package
 RULE_DESCRIPTION="MinGW Qt $RULE_VERSION qttools (Designer, Linguist, Help, UiTools, qdoc)"
@@ -324,6 +324,15 @@ function _qttools_relocate_install() {
         printf '%s' "$content" > "$f" || return 1
     done < <(find sbom -type f -name '*.spdx' -print0 2>/dev/null)
 
+    local designer_pc=lib/pkgconfig/Qt6Designer.pc
+    if [[ -f $designer_pc ]]; then
+        content=$(cat "$designer_pc" && printf x) || return 1
+        content=${content%x}
+        content=${content//' Qt6UiPlugin'/}
+        printf '%s' "$content" > "$designer_pc" || return 1
+        [[ $(grep -c 'Qt6UiPlugin' "$designer_pc" || true) -eq 0 ]] || return 1
+    fi
+
     return 0
 }
 
@@ -355,6 +364,7 @@ cb_add_artifact_rt \
     "include=bin/Qt6UiTools*.dll" \
     "include=plugins/designer/*.dll" \
     "include=plugins/help/*.dll" \
+    "deps=libs/qt/qtbase.pack#rt" \
     "deps=libs/qt/qtdeclarative.pack#rt"
 
 cb_add_artifact_exe \

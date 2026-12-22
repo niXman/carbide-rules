@@ -93,7 +93,7 @@ RULE_VERSION="6.12.1"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=3
+RULE_REVISION=4
 
 # description of the package
 RULE_DESCRIPTION="MinGW Qt $RULE_VERSION qtshadertools (ShaderTools, qsb)"
@@ -332,7 +332,8 @@ cb_add_artifact_rt \
     "variant=shared" \
     "rev=$RULE_REVISION" \
     "archive=lib$RULE_NAME-$RULE_VERSION-$RULE_REVISION.7z" \
-    "include=bin/Qt6ShaderTools*.dll"
+    "include=bin/Qt6ShaderTools*.dll" \
+    "deps=libs/qt/qtbase.pack#rt"
 
 cb_add_artifact_exe \
     "id=exe" \

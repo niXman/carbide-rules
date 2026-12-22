@@ -93,7 +93,7 @@ RULE_VERSION="6.12.1"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=4
+RULE_REVISION=5
 
 # description of the package
 RULE_DESCRIPTION="MinGW Qt $RULE_VERSION qtdeclarative (Qml, Quick, QuickControls2)"
@@ -357,6 +357,8 @@ cb_add_artifact_rt \
     "include=plugins/scenegraph/*.dll" \
     "include=plugins/qmllint/*.dll" \
     "include=qml/*" \
+    "exclude=qml/*/objects-Release/*" \
+    "deps=libs/qt/qtbase.pack#rt" \
     "deps=libs/qt/qtshadertools.pack#rt" \
     "deps=libs/qt/qtsvg.pack#rt"
 

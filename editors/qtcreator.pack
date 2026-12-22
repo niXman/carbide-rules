@@ -91,7 +91,7 @@ RULE_VERSION="18.0.2"
 # include. never put it into compile flags (-D on the compiler command line, CPPFLAGS,
 # CFLAGS, CXXFLAGS, add_compile_definitions, target_compile_definitions): a changed flag
 # rebuilds every translation unit on each revision bump.
-RULE_REVISION=7
+RULE_REVISION=8
 
 # description of the package
 RULE_DESCRIPTION="Qt Creator $RULE_VERSION IDE (MinGW shared)"
@@ -348,6 +348,7 @@ cb_add_artifact_rt \
     "deps=libs/qt/qttools.pack#rt" \
     "deps=libs/qt/qt5compat.pack#rt" \
     "deps=libs/yaml/yaml-cpp.pack#rt" \
+    "deps=libs/compression/libarchive.pack#rt" \
     "deps=toolchain/llvm.pack#libclang-cpp" \
     "deps=toolchain/llvm.pack#libllvm" \
     "deps=toolchain/llvm.pack#clang-format" \
